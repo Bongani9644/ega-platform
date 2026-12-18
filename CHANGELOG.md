@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (unreleased) — EGA-EDIF
+
+### Added
+- EGA-EDIF version 1.0 from EGA's methodology concept: the eight dimensions, the five maturity levels, the disclaimer, a 3.0 gap threshold and the 15 interventions of the library. Loaded as a draft without questions, because the concept note says indicators and scoring guidance must still be written and validated.
+- Framework editor for EGA: questions per dimension with guidance for each of the five answers, evidence guidance and the level from which evidence is needed, and a suggested intervention. Versions are submitted for sign-off, locked while reviewed, and published only by someone other than the submitter. Published versions cannot change (enforced in the database); every assessment keeps its version; new versions are copied from the published one.
+- Self-assessments and independent assessments. Independent ones need the business's agreement, are assigned by EGA to itself or a verified development partner, and are scored by the assessor only; organisations that commission work have no say. Assessors may adjust a calculated score only with a written reason, shown to the business.
+- Scoring as in the methodology: dimension scores average the answers, the overall score weights dimensions equally (the methodology's worked example, 2.75, is a test), and each dimension carries a confidence rating from its evidence (self-reported, documented, independently verified, estimated). Businesses cannot rate their own evidence as verified.
+- Correction requests (methodology section 10): the assessor must answer in writing; any score change is recorded with its reason.
+- Development plans created from the gaps, with suggested interventions from the library; actions with priority, provider, target date, expected outcome, progress measure, status and outcome evidence.
+- Latest EDIF scores (never the answers) on the shared Business Passport for organisations given the shared tier.
+- Migration 0005; 14 more API tests (83 in total, both database setups); the browser walk-through now also covers the editor, sign-off, both kinds of assessment, the plan and a correction (27 steps).
+
 ## 0.3.0 (unreleased) — Opportunities, applications and notifications
 
 ### Added

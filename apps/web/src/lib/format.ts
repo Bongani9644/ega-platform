@@ -129,3 +129,57 @@ Object.assign(ACTION_LABEL, {
   'application.successful': 'Application successful',
   'application.unsuccessful': 'Application not successful',
 });
+
+export const EVIDENCE_QUALITY: Record<string, string> = {
+  self_reported: 'Self-reported',
+  documented: 'Documented',
+  independently_verified: 'Independently verified',
+  estimated: 'Estimated',
+};
+export const CONFIDENCE: Record<string, { label: string; tone: string }> = {
+  high: { label: 'High confidence', tone: 'badge badge-green' },
+  medium: { label: 'Medium confidence', tone: 'badge' },
+  low: { label: 'Low confidence', tone: 'badge badge-yellow' },
+};
+export const ASSESSMENT_STATUS: Record<string, { label: string; tone: string }> = {
+  in_progress: { label: 'In progress', tone: 'badge badge-yellow' },
+  requested: { label: 'Waiting for an assessor', tone: 'badge badge-yellow' },
+  assigned: { label: 'With the assessor', tone: 'badge badge-yellow' },
+  completed: { label: 'Completed', tone: 'badge badge-green' },
+  cancelled: { label: 'Cancelled', tone: 'badge' },
+};
+export const FRAMEWORK_STATUS: Record<string, { label: string; tone: string }> = {
+  draft: { label: 'Draft', tone: 'badge' },
+  in_review: { label: 'Waiting for sign-off', tone: 'badge badge-yellow' },
+  published: { label: 'Published', tone: 'badge badge-green' },
+  retired: { label: 'Retired', tone: 'badge' },
+};
+export const PLAN_STATUS: Record<string, { label: string; tone: string }> = {
+  proposed: { label: 'Suggested', tone: 'badge badge-yellow' },
+  not_started: { label: 'Not started', tone: 'badge' },
+  in_progress: { label: 'In progress', tone: 'badge badge-yellow' },
+  done: { label: 'Done', tone: 'badge badge-green' },
+  dropped: { label: 'Dropped', tone: 'badge' },
+};
+export const ROUND_LABEL: Record<string, string> = { baseline: 'Baseline', progress: 'Progress', completion: 'Completion', follow_up: 'Follow-up' };
+
+Object.assign(ACTION_LABEL, {
+  'edif.self_assessment_started': 'Self-assessment started',
+  'edif.independent_assessment_started': 'Independent assessment requested',
+  'edif.assessment_assigned': 'Assessor assigned',
+  'edif.assessment_completed': 'Assessment completed',
+  'edif.assessment_cancelled': 'Assessment cancelled',
+  'edif.correction_requested': 'Correction requested',
+  'edif.correction_corrected': 'Correction made',
+  'edif.correction_declined': 'Correction declined',
+  'edif.plan_created': 'Development plan created',
+  'edif.plan_item_status': 'Development plan action updated',
+  'edif.version_created': 'EDIF version created',
+  'edif.version_submitted': 'EDIF version submitted for sign-off',
+  'edif.version_returned': 'EDIF version sent back',
+  'edif.version_published': 'EDIF version published',
+  'edif.indicator_added': 'EDIF question added',
+  'edif.indicator_updated': 'EDIF question changed',
+  'edif.indicator_removed': 'EDIF question removed',
+  'edif.framework_updated': 'EDIF version settings changed',
+});

@@ -142,6 +142,23 @@ export class PassportController {
            from doc.document d where d.org_id = $1 and d.deleted_at is null order by d.created_at desc`,
         [orgId],
       );
+      // The latest completed EDIF assessment, as scores only, for organisations with the shared tier.
+      let edif = null;
+      if (tiers.includes('shared')) {
+        const { rows: as } = await tx.query<{ id: string; kind: string; round: string; overall_score: string; completed_at: string; version: string }>(
+          `select a.id, a.kind, a.round, a.overall_score, a.completed_at, f.version from edif.assessment a join edif.framework f on f.id = a.framework_id
+            where a.org_id = $1 and a.status = 'completed' order by a.kind = 'independent' desc, a.completed_at desc limit 1`,
+          [orgId],
+        );
+        if (as.length) {
+          const { rows: sc } = await tx.query(
+            `select d.name, s.score::float, s.confidence from edif.dimension_score s join edif.dimension d on d.id = s.dimension_id
+              where s.assessment_id = $1 order by d.position`,
+            [as[0].id],
+          );
+          edif = { kind: as[0].kind, round: as[0].round, overallScore: Number(as[0].overall_score), completedAt: as[0].completed_at, frameworkVersion: as[0].version, dimensions: sc };
+        }
+      }
       const seenTiers = new Set<string>([...sections.flatMap((s) => s.fields.map((f) => f.tier)), ...docs.map((d) => String(d.tier))]);
       await logDataAccess(tx, ctx, orgId, [...seenTiers], 'passport', 'Passport viewed');
       await this.audit.record(tx, ctx, { action: 'passport.viewed', entityType: 'organisation', entityId: orgId, orgId: ctx.org!.id });
@@ -159,6 +176,7 @@ export class PassportController {
           isDemo: o.is_demo,
         },
         visibleTiers: tiers,
+        edif,
         sections,
         documents: docs,
       };

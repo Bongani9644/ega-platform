@@ -25,7 +25,7 @@ export function DemoBanner({ show }: { show: boolean }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, lead, actions }: { eyebrow?: string; title: string; lead?: string; actions?: React.ReactNode }) {
+export function PageHeader({ eyebrow, title, lead, actions }: { eyebrow?: React.ReactNode; title: string; lead?: string; actions?: React.ReactNode }) {
   return (
     <div className="between">
       <div>

@@ -32,6 +32,11 @@
 * A provider viewing an application is logged in the applicant's access log.
 * Notifications are visible only to the person they are for. The email outbox holds message bodies (which can contain one-time invitation links), so the request role cannot read it; EGA sees counts only.
 
+## EDIF assessments
+* Businesses see their own assessments; assessors see only those assigned to them; EGA sees all. Organisations an SMME shares the shared tier with see completed scores, never answers or notes.
+* An independent assessor sees the business's whole Passport only after the business agreed when requesting, while assessing and for 30 days after completion.
+* The database enforces who may answer, assign, complete and cancel, and that published framework versions never change.
+
 ## Web app
 Tokens stay on the server (ADR-13). Pages send security headers (no framing, nosniff, strict referrer policy). Sign-out is a POST that also ends the identity provider session.
 

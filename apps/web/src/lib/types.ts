@@ -181,3 +181,67 @@ export interface NotificationItem {
   readAt: string | null;
   createdAt: string;
 }
+
+export interface EdifIndicator {
+  id: string;
+  code: string;
+  position: number;
+  question: string;
+  help: string;
+  options: string[];
+  evidenceGuidance: string;
+  evidenceFromLevel: number | null;
+  suggestedIntervention: string | null;
+}
+export interface EdifDimension { id: string; key: string; name: string; focus: string; position: number; weight: number; indicators: EdifIndicator[] }
+export interface EdifFramework {
+  id: string;
+  code: string;
+  version: string;
+  title: string;
+  status: 'draft' | 'in_review' | 'published' | 'retired';
+  description: string;
+  disclaimer: string;
+  gapThreshold: number;
+  submittedAt: string | null;
+  submittedBy: string | null;
+  submittedById: string | null;
+  publishedAt: string | null;
+  publishedBy: string | null;
+  reviewNote: string | null;
+  completedAssessments: number;
+  levels: { level: number; name: string; description: string }[];
+  dimensions: EdifDimension[];
+}
+export type EvidenceQuality = 'self_reported' | 'documented' | 'independently_verified' | 'estimated';
+export interface EdifAssessment {
+  id: string;
+  kind: 'self' | 'independent';
+  round: string;
+  status: 'in_progress' | 'requested' | 'assigned' | 'completed' | 'cancelled';
+  frameworkId: string;
+  frameworkVersion: string;
+  organisation: { id: string; name: string; isDemo: boolean };
+  assessor: { id: string; name: string | null } | null;
+  overallScore: number | null;
+  band: number | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+export interface EdifAssessmentDetail extends EdifAssessment {
+  framework: EdifFramework;
+  viewer: 'business' | 'assessor' | 'ega' | 'shared';
+  scores: { dimensionId: string; score: number; calculated: number | null; confidence: 'low' | 'medium' | 'high'; rationale: string }[];
+  responses?: { indicatorId: string; level: number; note: string; documentIds: string[]; evidenceQuality: EvidenceQuality; updatedAt: string }[];
+  corrections?: { id: string; dimensionId: string | null; message: string; status: 'open' | 'corrected' | 'declined'; response: string | null; raisedAt: string; resolvedAt: string | null }[];
+  scoreChanges?: { dimensionId: string; oldScore: number; newScore: number; reason: string; changedAt: string }[];
+  selfAssessmentReference?: { assessmentId: string; scores: { dimensionId: string; score: number }[] } | null;
+  planId?: string | null;
+}
+export interface PlanItem {
+  id: string; dimensionId: string | null; dimensionName: string | null; gap: string; interventionKey: string | null; interventionName: string | null;
+  action: string; providerOrganisationId: string | null; providerName: string | null; opportunityId: string | null; opportunityTitle: string | null;
+  priority: 'high' | 'medium' | 'low'; responsible: string; targetDate: string | null; expectedOutcome: string; progressIndicator: string;
+  status: 'proposed' | 'not_started' | 'in_progress' | 'done' | 'dropped'; progressNote: string; outcomeEvidence: EvidenceQuality | null; updatedAt: string;
+}
+export interface Plan { id: string; organisationId: string; assessmentId: string | null; title: string; status: string; createdAt: string; updatedAt: string; items: PlanItem[] }

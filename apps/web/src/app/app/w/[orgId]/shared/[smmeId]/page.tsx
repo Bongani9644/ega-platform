@@ -11,6 +11,7 @@ export const metadata = { title: 'Business Passport' };
 interface View {
   organisation: { id: string; legalName: string; tradingName: string | null; registrationNumber: string | null; verificationStatus: string; isDemo: boolean; website: string | null };
   visibleTiers: Tier[];
+  edif: { kind: string; round: string; overallScore: number; completedAt: string; frameworkVersion: string; dimensions: { name: string; score: number; confidence: string }[] } | null;
   sections: PassportSection[];
   documents: { id: string; title: string; fileName: string; sizeBytes: number; tier: Tier; verificationStatus: string; expiresOn: string | null }[];
 }
@@ -39,6 +40,19 @@ export default async function SharedPassport({ params }: { params: Promise<{ org
       <div role="note" className="alert alert-info">
         You can see: {(Object.keys(TIER_LABEL) as Tier[]).filter((t) => view.visibleTiers.includes(t)).map((t) => TIER_LABEL[t]).join(', ')}. This business sees that your organisation viewed its shared or confidential information.
       </div>
+      {view.edif ? (
+        <section className="card stack" aria-labelledby="edif">
+          <div className="between">
+            <h2 id="edif" className="section-title">EDIF maturity profile</h2>
+            <p className="small muted">{view.edif.kind === 'independent' ? 'Independent assessment' : 'Self-assessed'} · framework {view.edif.frameworkVersion} · {formatDate(view.edif.completedAt)}</p>
+          </div>
+          <p className="strong">Overall {view.edif.overallScore.toFixed(2)} / 5</p>
+          <div className="grid-3" style={{ gap: 10 }}>
+            {view.edif.dimensions.map((d) => <div key={d.name} className="small"><span className="strong">{d.score.toFixed(2)}</span> {d.name} <span className="muted">({d.confidence} confidence)</span></div>)}
+          </div>
+          <p className="muted small">A guide to development needs. It must not be the only reason to turn a business down, and it is not a guarantee of financial success, procurement readiness or funding eligibility.</p>
+        </section>
+      ) : null}
       {view.sections.map((s) => (
         <section key={s.key} className="card stack" aria-labelledby={`s-${s.key}`}>
           <h2 id={`s-${s.key}`} className="section-title">{s.name}</h2>

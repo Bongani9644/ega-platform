@@ -18,6 +18,8 @@ import { ApplicationsController } from './applications/applications.controller';
 import { EMAIL_SENDER, type EmailSender } from './notifications/email.port';
 import { NotificationsController } from './notifications/notifications.controller';
 import { OutboxDispatcher } from './notifications/outbox.dispatcher';
+import { EdifAssessmentsController } from './edif/assessments.controller';
+import { EdifFrameworkController } from './edif/framework.controller';
 import { JobsService } from './opportunities/jobs.service';
 import { OpportunitiesController } from './opportunities/opportunities.controller';
 import { PassportController } from './passport/passport.controller';
@@ -73,6 +75,8 @@ export class AppModule {
         OpportunitiesController,
         ApplicationsController,
         NotificationsController,
+        EdifFrameworkController,
+        EdifAssessmentsController,
       ],
       providers,
     };

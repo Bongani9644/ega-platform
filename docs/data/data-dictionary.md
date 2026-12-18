@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0004)
+# Data dictionary (migrations 0001–0005)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -29,3 +29,11 @@
 | `apply.message` | Messages between applicant and provider about a submitted application | Both sides only |
 | `notify.notification` | In-platform notifications per person and workspace | Only the person sees and marks them |
 | `notify.email_outbox` | Email waiting to be sent, sent or failed | Not readable by the request role |
+| `edif.framework` | EDIF versions: draft, in review, published, retired; sign-off record | Locked once published; publisher must differ from submitter |
+| `edif.dimension`, `edif.level`, `edif.indicator` | Dimensions, maturity levels and questions of a version | Locked with their version |
+| `edif.intervention` | The intervention library and the dimensions each usually addresses | EGA edits |
+| `edif.assessment` | Self or independent assessments, assessor, consent, overall score | Status changes enforced by trigger; only EGA assigns |
+| `edif.response` | Answers, notes, evidence documents and evidence quality | Business answers self; assessor answers independent; locked after completion |
+| `edif.dimension_score` | Score per dimension, calculated score, confidence, rationale | Adjusted scores need a rationale |
+| `edif.score_change`, `edif.correction_request` | Corrections asked for by the business and every score change after completion | Written answers required |
+| `edif.plan`, `edif.plan_item` | Development plans and their actions | Business, its assessor and EGA |

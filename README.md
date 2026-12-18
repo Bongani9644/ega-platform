@@ -11,6 +11,7 @@ The full design is in the **Technical Architecture and Implementation Plan** (v0
 | 2 | **Platform foundation**: identity, organisations, roles, consent, verification, audit; web app shell with sign-in and workspace switching | **Built and tested** |
 | 2 | **Business Passport and documents** | **Built and tested** |
 | 2 | **Opportunities, applications and notifications** (email waits in an outbox until a provider is chosen) | **Built and tested** |
+| 3 | **EGA-EDIF**: framework editor with sign-off, self and independent assessments, scoring, corrections, development plans | **Built and tested**; version 1.0 waits for EGA's questions |
 | 2 (cont.) | Full public website (About, Connect, Advisory, Research, Media, Events) | Waiting for EGA's content |
 | 3 | Programmes, EDIF assessments, development plans, partners, funders | Not started |
 | 4 | Reporting, impact, research and media, hardening | Not started |

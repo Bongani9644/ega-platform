@@ -293,6 +293,119 @@ try {
   await shot(admin, '26-ega-dashboard-email-outbox');
   step('EGA sees queued emails waiting for an email provider');
 
+  // ------------------------------------------------------------------ EDIF: framework, sign-off, assessments, plan, corrections
+  // Test questions only, one per dimension. Real questions come from EGA's methodology team.
+  await admin.goto(`${egaBase}/edif-framework`);
+  await expectText(admin, 'EDIF framework editor');
+  const dimLinks = await admin.locator('nav[aria-label="Dimensions"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const [i, href] of dimLinks.entries()) {
+    await admin.goto(`${WEB}${href}`);
+    const add = admin.locator('form[aria-label="Add a question"]');
+    if (!(await add.count())) break; // already added in an earlier run
+    await add.locator('input[name=code]').fill(`T-${i + 1}`);
+    await add.locator('input[name=question]').fill(`[Test question ${i + 1}] How well is this in place?`);
+    for (const l of [1, 2, 3, 4, 5]) await add.locator(`input[name=option${l}]`).fill(['Not in place', 'Started informally', 'In place and used', 'Reviewed and improved', 'Best practice and measured'][l - 1]);
+    await add.locator('button:has-text("Add question")').click();
+    await expectText(admin, 'Question added.');
+  }
+  await shot(admin, '27-edif-framework-editor');
+  if (await admin.locator('button:has-text("Submit for sign-off")').count()) {
+    await admin.click('button:has-text("Submit for sign-off")');
+    await expectText(admin, 'You submitted this version, so someone else must sign it off.');
+  }
+  step('EGA writes questions in the framework editor and submits version 1.0 for sign-off');
+
+  await admin.goto(`${egaBase}/team`);
+  await admin.fill('#email', `quality.lead-${run}@ega.test`);
+  await admin.selectOption('#roleKey', 'ega.super_admin');
+  await admin.click('button:has-text("Send invitation")');
+  await expectText(admin, 'Invitation sent');
+  const qlToken = (await admin.locator('[role=status]').innerText()).match(/token=([A-Za-z0-9_-]+)/)?.[1];
+  const ql = await newPage();
+  await signIn(ql, { email: `quality.lead-${run}@ega.test`, name: 'Quality Lead', otp: true, returnTo: `/invitations/accept?token=${qlToken}` });
+  await ql.click('button:has-text("Accept invitation")');
+  await ql.waitForURL(/\/app\/w\//, { waitUntil: 'commit' });
+  await ql.goto(`${egaBase}/edif-framework`);
+  if (await ql.locator('#pubnote').count()) {
+    await ql.fill('#pubnote', 'Test sign-off for the walk-through.');
+    await ql.click('button:has-text("Sign off and publish")');
+    await expectText(ql, 'Signed off by Quality Lead');
+  }
+  step('a second EGA person signs off and publishes');
+
+  await smme.goto(`${smmeBase}/assessment`);
+  await smme.click('button:has-text("Start self-assessment")');
+  await smme.waitForURL(/\/assessment\/[0-9a-f-]{36}/, { waitUntil: 'commit' });
+  const selfUrl = smme.url().split('?')[0];
+  const levels = [3, 2, 2, 3, 4, 3, 3, 2];
+  const dimKeys = ['strategy', 'finance', 'market', 'operations', 'technology', 'people', 'governance', 'resilience'];
+  for (const [i, lvl] of levels.entries()) {
+    await smme.locator(`input[name^="level:"][value="${lvl}"]`).first().check();
+    if (i < levels.length - 1) {
+      await smme.click('button:has-text("Save and next dimension")');
+      await smme.waitForURL(new RegExp(`dim=${dimKeys[i + 1]}`), { waitUntil: 'commit' });
+      await smme.locator('form p.eyebrow').first().waitFor();
+    } else { await smme.click('button:has-text("Save answers")'); await expectText(smme, 'Saved 1 answer'); }
+  }
+  await shot(smme, '28-smme-assessment-question');
+  await smme.click('button:has-text("See my results")');
+  await expectText(smme, 'Your maturity profile');
+  await expectText(smme, '2.75');
+  await shot(smme, '29-smme-assessment-results');
+  await smme.click('button:has-text("Create my development plan")');
+  await smme.waitForURL(/\/plan\/[0-9a-f-]{36}/, { waitUntil: 'commit' });
+  await expectText(smme, 'Financial Management scored 2.00 (Developing)');
+  await smme.locator('summary:has-text("Review and confirm")').first().click();
+  await smme.locator('form[aria-label^="Update"]').first().locator('input[name=responsible]').fill('Owner, with an advisor');
+  await smme.locator('form[aria-label^="Update"]').first().locator('button:has-text("Save")').click();
+  await expectText(smme, 'Saved.');
+  await shot(smme, '30-smme-development-plan');
+  step('SMME self-assesses (2.75, as in the methodology example) and gets a development plan');
+
+  await smme.goto(`${smmeBase}/assessment`);
+  await smme.locator('form', { hasText: 'Request independent assessment' }).locator('input[name=consent]').check();
+  await smme.click('button:has-text("Request independent assessment")');
+  await expectText(smme, 'EGA will assign an assessor');
+  await admin.goto(`${egaBase}/assessments`);
+  await admin.locator('form[aria-label^="Assign Sample Steelworks"]').locator('button:has-text("Assign")').click();
+  await admin.locator('section[aria-labelledby=mine] a', { hasText: `Sample Steelworks ${run}` }).first().waitFor();
+  await admin.locator('section[aria-labelledby=mine] a', { hasText: `Sample Steelworks ${run}` }).first().click();
+  await admin.waitForURL(/\/assessments\/[0-9a-f-]{36}/, { waitUntil: 'commit' });
+  for (let i = 0; i < 8; i++) {
+    await admin.locator('input[name^="level:"][value="3"]').first().check();
+    await admin.locator('select[name^="quality:"]').first().selectOption('independently_verified');
+    if (i < 7) {
+      await admin.click('button:has-text("Save and next dimension")');
+      await admin.waitForURL(new RegExp(`dim=${dimKeys[i + 1]}`), { waitUntil: 'commit' });
+      await admin.locator('form p.eyebrow').first().waitFor();
+    }
+    else { await admin.click('button:has-text("Save answers")'); await expectText(admin, 'Saved 1 answer'); }
+  }
+  await admin.locator('table input[name^="adj:"]').nth(1).fill('2.5');
+  await admin.locator('table input[name^="why:"]').nth(1).fill('Management accounts exist but are three months behind.');
+  await shot(admin, '31-assessor-workspace');
+  await admin.click('button:has-text("Complete and tell the business")');
+  await expectText(admin, 'Overall 2.94 / 5');
+  step('EGA assigns itself, assesses from evidence and adjusts one score with a reason');
+
+  await smme.goto(`${smmeBase}/assessment`);
+  await smme.locator('a', { hasText: 'independent' }).first().click();
+  await expectText(smme, 'adjusted from 3.00');
+  await smme.selectOption('#dimensionId', { label: 'Financial Management' });
+  await smme.fill('#message', 'Our management accounts are up to date; the March accounts are in our Passport.');
+  await smme.click('button:has-text("Ask for a correction")');
+  await expectText(smme, 'Waiting for the assessor');
+  await admin.reload();
+  await admin.locator('input[name=outcome][value=corrected]').check();
+  await admin.locator('input[name=newScore]').fill('3');
+  await admin.locator('textarea[name=response]').fill('Checked the March accounts; they are current.');
+  await admin.click('button:has-text("Send answer")');
+  await expectText(admin, 'Overall 3.00 / 5');
+  await smme.reload();
+  await expectText(smme, '2.50 → 3.00');
+  await shot(smme, '32-smme-independent-results-corrected');
+  step('SMME asks for a correction; the assessor corrects it and the change is recorded');
+
   // ------------------------------------------------------------------ switching workspaces
   await smme.goto(`${WEB}/app/new-organisation`);
   await smme.check('input[value=partner]');

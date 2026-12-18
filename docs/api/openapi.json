@@ -2210,6 +2210,1277 @@
           "Notifications"
         ]
       }
+    },
+    "/v1/edif/frameworks": {
+      "get": {
+        "operationId": "EdifFrameworkController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Framework versions: all of them for EGA, published ones for everyone else.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/frameworks/{id}": {
+      "get": {
+        "operationId": "EdifFrameworkController_one",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      },
+      "patch": {
+        "operationId": "EdifFrameworkController_update",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrameworkUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/interventions": {
+      "get": {
+        "operationId": "EdifFrameworkController_interventions",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The intervention library.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/interventions/{key}": {
+      "patch": {
+        "operationId": "EdifFrameworkController_updateIntervention",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterventionUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/frameworks/{id}/versions": {
+      "post": {
+        "operationId": "EdifFrameworkController_newVersion",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a new draft version, copied from this one.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/frameworks/{id}/levels/{level}": {
+      "patch": {
+        "operationId": "EdifFrameworkController_updateLevel",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LevelUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/dimensions/{id}": {
+      "patch": {
+        "operationId": "EdifFrameworkController_updateDimension",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DimensionUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/dimensions/{id}/indicators": {
+      "post": {
+        "operationId": "EdifFrameworkController_addIndicator",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndicatorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a question to a dimension of a draft version.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/indicators/{id}": {
+      "patch": {
+        "operationId": "EdifFrameworkController_updateIndicator",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndicatorUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      },
+      "delete": {
+        "operationId": "EdifFrameworkController_deleteIndicator",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/frameworks/{id}/submit": {
+      "post": {
+        "operationId": "EdifFrameworkController_submit",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a draft for sign-off. The version is locked while it is reviewed.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/frameworks/{id}/return": {
+      "post": {
+        "operationId": "EdifFrameworkController_sendBack",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a version back to draft with review comments.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/frameworks/{id}/publish": {
+      "post": {
+        "operationId": "EdifFrameworkController_publish",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign off and publish. New assessments use this version; earlier ones keep theirs.",
+        "tags": [
+          "EDIF framework"
+        ]
+      }
+    },
+    "/v1/edif/current": {
+      "get": {
+        "operationId": "EdifAssessmentsController_current",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The framework version new assessments use, or null while none is published.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments": {
+      "get": {
+        "operationId": "EdifAssessmentsController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "mine",
+              "type": "string",
+              "enum": [
+                "mine",
+                "assigned",
+                "queue",
+                "all"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "mine: your organisation's; assigned: assessments your organisation carries out; queue (EGA): waiting to be assigned; all (EGA).",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      },
+      "post": {
+        "operationId": "EdifAssessmentsController_start",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a self-assessment, or ask EGA for an independent assessment (needs your agreement to share your Passport with the assessor).",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}": {
+      "get": {
+        "operationId": "EdifAssessmentsController_one",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An assessment with its framework, answers and scores. Organisations the business shares with see the scores only.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}/responses/{indicatorId}": {
+      "put": {
+        "operationId": "EdifAssessmentsController_answer",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "indicatorId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Answer one question: the business in its self-assessment, the assessor in an independent one.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}/assign": {
+      "post": {
+        "operationId": "EdifAssessmentsController_assign",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "EGA assigns an independent assessment to itself or a verified development partner.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessors": {
+      "get": {
+        "operationId": "EdifAssessmentsController_assessors",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Organisations that can carry out independent assessments: EGA and verified partners.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}/complete": {
+      "post": {
+        "operationId": "EdifAssessmentsController_complete",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finish: scores every dimension. Independent assessors may adjust a calculated score with a written rationale.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}/cancel": {
+      "post": {
+        "operationId": "EdifAssessmentsController_cancel",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}/corrections": {
+      "post": {
+        "operationId": "EdifAssessmentsController_raiseCorrection",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask the assessor to correct a factual inaccuracy in a completed independent assessment.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/corrections/{id}/resolve": {
+      "post": {
+        "operationId": "EdifAssessmentsController_resolveCorrection",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The assessor corrects (optionally changing the dimension score) or declines, with a written response.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/assessments/{id}/plan": {
+      "post": {
+        "operationId": "EdifAssessmentsController_createPlan",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create the development plan for a completed assessment, with suggested actions for every dimension below the gap threshold.",
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/plans": {
+      "get": {
+        "operationId": "EdifAssessmentsController_plans",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/plans/{id}": {
+      "get": {
+        "operationId": "EdifAssessmentsController_plan",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/plans/{id}/items": {
+      "post": {
+        "operationId": "EdifAssessmentsController_addItem",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
+    },
+    "/v1/edif/plan-items/{id}": {
+      "patch": {
+        "operationId": "EdifAssessmentsController_updateItem",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanItemUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      },
+      "delete": {
+        "operationId": "EdifAssessmentsController_deleteItem",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "EDIF assessments and development plans"
+        ]
+      }
     }
   },
   "info": {
@@ -2851,6 +4122,534 @@
         "required": [
           "body"
         ]
+      },
+      "InterventionUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "dimensionKeys": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NewVersionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+){0,2}$"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "FrameworkUpdateDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+){0,2}$"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "disclaimer": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "gapThreshold": {
+            "type": "number",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false
+          }
+        }
+      },
+      "LevelUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ]
+      },
+      "DimensionUpdateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "focus": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "IndicatorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,12}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 600
+          },
+          "help": {
+            "type": "string",
+            "maxLength": 1500,
+            "default": ""
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 400
+            }
+          },
+          "evidenceGuidance": {
+            "type": "string",
+            "maxLength": 1500,
+            "default": ""
+          },
+          "evidenceFromLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false,
+            "nullable": true,
+            "default": null
+          },
+          "suggestedIntervention": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true,
+            "default": null
+          }
+        },
+        "required": [
+          "code",
+          "question",
+          "options"
+        ]
+      },
+      "IndicatorUpdateDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,12}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 600
+          },
+          "help": {
+            "type": "string",
+            "maxLength": 1500,
+            "default": ""
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 400
+            }
+          },
+          "evidenceGuidance": {
+            "type": "string",
+            "maxLength": 1500,
+            "default": ""
+          },
+          "evidenceFromLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false,
+            "nullable": true,
+            "default": null
+          },
+          "suggestedIntervention": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true,
+            "default": null
+          }
+        }
+      },
+      "ReviewNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "StartDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "self",
+              "independent"
+            ]
+          },
+          "round": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "progress",
+              "completion",
+              "follow_up"
+            ],
+            "default": "baseline"
+          },
+          "consent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "documentIds": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "default": []
+          },
+          "evidenceQuality": {
+            "type": "string",
+            "enum": [
+              "self_reported",
+              "documented",
+              "independently_verified",
+              "estimated"
+            ]
+          }
+        },
+        "required": [
+          "level"
+        ]
+      },
+      "AssignDto": {
+        "type": "object",
+        "properties": {
+          "assessorOrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assessorOrganisationId"
+        ]
+      },
+      "CompleteDto": {
+        "type": "object",
+        "properties": {
+          "adjustments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "dimensionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 1,
+                  "exclusiveMinimum": false,
+                  "maximum": 5,
+                  "exclusiveMaximum": false
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "dimensionId",
+                "score",
+                "rationale"
+              ]
+            },
+            "default": []
+          }
+        }
+      },
+      "CorrectionDto": {
+        "type": "object",
+        "properties": {
+          "dimensionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "default": null
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ResolveDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "corrected",
+              "declined"
+            ]
+          },
+          "response": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "newScore": {
+            "type": "number",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "outcome",
+          "response"
+        ]
+      },
+      "PlanItemDto": {
+        "type": "object",
+        "properties": {
+          "dimensionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "interventionKey": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "providerOrganisationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "opportunityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "default": "medium"
+          },
+          "responsible": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "targetDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
+          },
+          "expectedOutcome": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "progressIndicator": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          }
+        },
+        "required": [
+          "gap",
+          "action"
+        ]
+      },
+      "PlanItemUpdateDto": {
+        "type": "object",
+        "properties": {
+          "dimensionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "interventionKey": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true
+          },
+          "action": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "providerOrganisationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "opportunityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "default": "medium"
+          },
+          "responsible": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "targetDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
+          },
+          "expectedOutcome": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "progressIndicator": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "not_started",
+              "in_progress",
+              "done",
+              "dropped"
+            ]
+          },
+          "progressNote": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "outcomeEvidence": {
+            "type": "string",
+            "enum": [
+              "self_reported",
+              "documented",
+              "independently_verified",
+              "estimated"
+            ],
+            "nullable": true
+          }
+        }
       }
     }
   }
