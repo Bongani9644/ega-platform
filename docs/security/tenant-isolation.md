@@ -50,11 +50,17 @@
 * Search reads only Passport answers a business set to Public or Platform members, so its own visibility choices decide what can be found; financial, ownership, contact and compliance answers are never searched or returned. The EDIF band appears only when the business switches it on.
 * More access needs the business's approval of a specific request; approval creates a time-limited consent grant it can withdraw. Requests are limited to 25 a day per organisation.
 
+## Research and media
+* Only EGA reads and writes content (row-level security); the public sees only published items through dedicated endpoints that return no internal fields.
+* A second editor must approve before anything is published or scheduled (enforced by trigger). Report files are public only when virus-scanned clean.
+* Body text is rendered without passing through any HTML; embeds come only from YouTube (privacy mode), Vimeo, Spotify and SoundCloud, in sandboxed frames.
+* Research analytics include only businesses that agreed to research use, exclude demonstration data, return only aggregates and hide groups under 10 (enforced in the database functions in the `research` schema).
+
 ## Web app
 Tokens stay on the server (ADR-13). Pages send security headers (no framing, nosniff, strict referrer policy). Sign-out is a POST that also ends the identity provider session.
 
 ## Tested
-`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`, `edif.spec.ts`, `programmes.spec.ts` (partner and business isolation, verification rights, suppression of small groups), `suppliers.spec.ts` (what search can and cannot reveal, request rules); and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
+`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`, `edif.spec.ts`, `programmes.spec.ts` (partner and business isolation, verification rights, suppression of small groups), `suppliers.spec.ts` (what search can and cannot reveal, request rules), `content.spec.ts` (editorial rules, public visibility, research consent and suppression); and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
 
 ## Not yet in place
 Rate limiting, data subject request workflows, field encryption for confidential-tier data and the security headers on the web app arrive with the modules that need them (plan Sections 12 and 16).

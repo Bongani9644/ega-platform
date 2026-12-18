@@ -548,6 +548,71 @@ try {
   await expectText(corp, 'unless the business withdraws it');
   step('the business approves only the shared part, for 30 days; the corporate sees the answer');
 
+  // ------------------------------------------------------------------ research and media
+  await admin.goto(egaBase);
+  await admin.click('nav a:has-text("Research and media")');
+  await admin.click('a:has-text("New media item")');
+  await admin.waitForURL(/\/content\/new\?area=media/, { waitUntil: 'commit' });
+  await admin.selectOption('#cf-kind', 'interview');
+  await admin.selectOption('#cf-series', 'smme_stories');
+  await admin.fill('#cf-title', `Sample interview ${run}: from one welding machine to a supply contract`);
+  await admin.fill('#cf-summary', 'Sample content for testing: a fictional founder on the documents and partners behind her first corporate contract.');
+  await admin.fill('#cf-body', '## How it started\n\nThis is **sample text** for testing the publishing workflow.\n\n- Registration documents\n- A quality certificate\n- A mentor\n\nRead more about [EGA Connect](https://example.org).');
+  await admin.check('input[name=topics][value=market_access]');
+  await admin.fill('#cf-tags', 'procurement, supplier readiness');
+  await admin.fill('#cf-seo', 'A sample interview used to test EGA Media publishing.');
+  await admin.click('button:has-text("Save draft")');
+  await admin.waitForURL(/\/content\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  const mediaItem = admin.url();
+  await admin.click('button:has-text("Send for review")');
+  await expectText(admin, 'Waiting for another editor');
+  await admin.goto(`${egaBase}/content`);
+  await shot(admin, '42-content-studio');
+  await ql.goto(mediaItem);
+  await expectText(ql, 'Your review');
+  await ql.click('button:has-text("Publish now")');
+  await expectText(ql, 'View on the website');
+  step('an EGA editor writes an interview; a second editor reviews and publishes it');
+
+  await visitor.goto(`${WEB}/media`);
+  await expectText(visitor, 'The SMME Stories');
+  await visitor.click(`a:has-text("Sample interview ${run}")`);
+  await expectText(visitor, 'Not sponsored.');
+  await expectText(visitor, 'Registration documents');
+  await shot(visitor, '43-media-article');
+
+  await admin.goto(`${egaBase}/content/new?area=research`);
+  await admin.selectOption('#cf-kind', 'report');
+  await admin.fill('#cf-title', `Sample report ${run}: access to finance for small manufacturers`);
+  await admin.fill('#cf-summary', 'Sample report for testing the research library. Not an EGA finding.');
+  await admin.check('input[name=topics][value=access_to_finance]');
+  await admin.fill('#cf-sectors', 'Manufacturing');
+  await admin.click('button:has-text("Save draft")');
+  await admin.waitForURL(/\/content\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  const reportItem = admin.url();
+  await admin.setInputFiles('#cf-file', pdf);
+  await admin.click('form[aria-label="Publication file"] button:has-text("Upload")');
+  await expectText(admin, 'virus-scanned');
+  await admin.click('button:has-text("Send for review")');
+  await expectText(admin, 'Waiting for another editor');
+  await ql.goto(reportItem);
+  await ql.click('button:has-text("Publish now")');
+  await expectText(ql, 'View on the website');
+  await visitor.goto(`${WEB}/research?topic=access_to_finance`);
+  await expectText(visitor, `Sample report ${run}`);
+  await shot(visitor, '44-research-library');
+  const pdfDl = await Promise.all([visitor.waitForEvent('download'), visitor.locator('a:has-text("Download PDF")').first().click()]);
+  if (!(await pdfDl[0].suggestedFilename()).endsWith('.pdf')) throw new Error('research download is not a PDF');
+  step('a research report with a scanned PDF is reviewed, published and downloaded from the library');
+
+  await smme.goto(`${smmeBase}/sharing`);
+  await smme.click('button:has-text("I agree")');
+  await expectText(smme, 'anonymised and combined with others');
+  await admin.goto(`${egaBase}/research`);
+  await expectText(admin, 'Agreed to research use');
+  await shot(admin, '45-research-analytics');
+  step('a business agrees to research use; research analytics show only combined data');
+
   // ------------------------------------------------------------------ switching workspaces
   await smme.goto(`${WEB}/app/new-organisation`);
   await smme.check('input[value=partner]');

@@ -6,6 +6,7 @@ import type { AccessRequest, Grant, OrgType, Tier } from '@/lib/types';
 import { workspace } from '@/lib/workspace';
 import { grantAccess, setDiscoverable, withdrawGrant } from '@/app/app/actions';
 import { decideRequest, setEdifInSearch } from '@/app/app/supplier-actions';
+import { setResearchConsent } from '@/app/app/content-actions';
 
 export const metadata = { title: 'Sharing and access' };
 
@@ -64,6 +65,20 @@ export default async function Sharing({ params, searchParams }: { params: Promis
           ) : null}
         </div>
       ) : null}
+
+      <div className="card between" style={{ alignItems: 'center' }}>
+        <div style={{ maxWidth: 680 }}>
+          <h2 className="section-title">Help EGA&apos;s research</h2>
+          <p className="muted small">Allow EGA to include your Passport and assessment information in its research, anonymised and combined with at least nine other businesses. Your business is never named. You can change this at any time; it then applies to new research.</p>
+        </div>
+        {w.can('consent.grants.manage') ? (
+          <ActionForm action={setResearchConsent.bind(null, orgId)} className="row">
+            <input type="hidden" name="consent" value={w.org.researchConsentAt ? 'off' : 'on'} />
+            <span className={w.org.researchConsentAt ? 'badge badge-green' : 'badge'}>{w.org.researchConsentAt ? `Agreed ${formatDate(w.org.researchConsentAt)}` : 'Not agreed'}</span>
+            <SubmitButton className="btn btn-secondary btn-small">{w.org.researchConsentAt ? 'Withdraw agreement' : 'I agree'}</SubmitButton>
+          </ActionForm>
+        ) : null}
+      </div>
 
       <section className="card stack" aria-labelledby="req-title">
         <h2 id="req-title" className="section-title">Requests to see more{open.length ? ` (${open.length} waiting)` : ''}</h2>

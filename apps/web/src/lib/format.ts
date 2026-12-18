@@ -271,3 +271,26 @@ Object.assign(ACTION_LABEL, {
   'access.request_approved': 'Request to share more approved',
   'access.request_declined': 'Request to share more declined',
 });
+
+export const CONTENT_KIND: Record<string, string> = {
+  report: 'Report', insight: 'Insight', policy_commentary: 'Policy commentary',
+  article: 'Article', interview: 'Interview', podcast: 'Podcast episode', video: 'Video', news: 'News',
+  case_study: 'Case study', success_story: 'Success story', announcement: 'Industry announcement',
+};
+export const CONTENT_STATUS: Record<string, { label: string; tone: string }> = {
+  draft: { label: 'Draft', tone: 'badge' },
+  in_review: { label: 'In review', tone: 'badge badge-yellow' },
+  scheduled: { label: 'Scheduled', tone: 'badge' },
+  published: { label: 'Published', tone: 'badge badge-green' },
+  archived: { label: 'Archived', tone: 'badge' },
+};
+export function sponsorLine(sponsor: string | null) {
+  return sponsor ? `Sponsored by ${sponsor}. The sponsor had no editorial control.` : 'Not sponsored.';
+}
+
+Object.assign(ACTION_LABEL, {
+  'content.created': 'Content created', 'content.updated': 'Content edited', 'content.corrected': 'Published content corrected',
+  'content.submitted': 'Content sent for review', 'content.returned': 'Content returned to the author', 'content.scheduled': 'Content scheduled',
+  'content.published': 'Content published', 'content.archived': 'Content taken off the website', 'content.restored': 'Content put back on the website',
+  'content.deleted': 'Draft deleted', 'content.file_uploaded': 'Publication file uploaded',
+});

@@ -32,7 +32,7 @@ class RegisterDto extends createZodDto(RegisterSchema) {}
 
 const UpdateSchema = RegisterSchema.omit({ type: true, countryCode: true })
   .partial()
-  .extend({ isDiscoverable: z.boolean().optional(), showEdifInSearch: z.boolean().optional() })
+  .extend({ isDiscoverable: z.boolean().optional(), showEdifInSearch: z.boolean().optional(), researchConsent: z.boolean().optional() })
   .refine((v) => Object.keys(v).length > 0, 'Send at least one field to change.');
 class UpdateDto extends createZodDto(UpdateSchema) {}
 
@@ -50,6 +50,7 @@ export interface OrganisationRow {
   verification_status: string;
   is_discoverable: boolean;
   show_edif_in_search: boolean;
+  research_consent_at: string | null;
   is_demo: boolean;
   created_at: string;
 }
@@ -69,6 +70,7 @@ export function toOrganisation(r: OrganisationRow) {
     verificationStatus: r.verification_status,
     isDiscoverable: r.is_discoverable,
     showEdifInSearch: r.show_edif_in_search,
+    researchConsentAt: r.research_consent_at,
     isDemo: r.is_demo,
     createdAt: r.created_at,
   };
@@ -155,7 +157,7 @@ export class OrganisationsController {
       if (body.registrationNumber !== undefined && org.verification_status === 'verified' && body.registrationNumber !== org.registration_number) {
         throw Errors.conflict('verified_field_locked', 'The registration number is verified. Contact EGA to change it.');
       }
-      if ((body.isDiscoverable !== undefined || body.showEdifInSearch !== undefined) && org.type !== 'smme') {
+      if ((body.isDiscoverable !== undefined || body.showEdifInSearch !== undefined || body.researchConsent !== undefined) && org.type !== 'smme') {
         throw Errors.invalid('not_applicable', 'Only SMMEs can be shown in supplier search.');
       }
       await validateLocation(tx, body, org.country_code);
@@ -170,8 +172,9 @@ export class OrganisationsController {
         is_discoverable: body.isDiscoverable,
         show_edif_in_search: body.showEdifInSearch,
       };
+      const researchChange = body.researchConsent === undefined ? undefined : body.researchConsent ? 'now()' : 'null';
       const changed = Object.entries(columns).filter(([, v]) => v !== undefined);
-      const sets = changed.map(([k], i) => `${k} = $${i + 2}`).join(', ');
+      const sets = [...changed.map(([k], i) => `${k} = $${i + 2}`), ...(researchChange ? [`research_consent_at = ${researchChange}`] : [])].join(', ');
       const { rows } = await tx.query<OrganisationRow>(
         `update org.organisation set ${sets} where id = $1 returning *`,
         [ctx.org!.id, ...changed.map(([, v]) => v)],
@@ -180,7 +183,7 @@ export class OrganisationsController {
         action: 'organisation.updated',
         entityType: 'organisation',
         entityId: ctx.org!.id,
-        metadata: { fields: changed.map(([k]) => k) },
+        metadata: { fields: [...changed.map(([k]) => k), ...(researchChange ? ['research_consent'] : [])], ...(researchChange ? { researchConsent: body.researchConsent } : {}) },
       });
       return toOrganisation(rows[0]);
     });

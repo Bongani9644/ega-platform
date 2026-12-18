@@ -1782,6 +1782,655 @@
         ]
       }
     },
+    "/v1/content-reference": {
+      "get": {
+        "operationId": "ContentController_reference",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Series, topics and content types.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/content": {
+      "get": {
+        "operationId": "ContentController_list",
+        "parameters": [
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "research",
+                "media"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "in_review",
+                "scheduled",
+                "published",
+                "archived"
+              ]
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All research and media content, for the editorial pipeline.",
+        "tags": [
+          "Research and media"
+        ]
+      },
+      "post": {
+        "operationId": "ContentController_create",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a draft.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/content/{id}": {
+      "get": {
+        "operationId": "ContentController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Research and media"
+        ]
+      },
+      "patch": {
+        "operationId": "ContentController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit content. Published content needs a correction note, which is shown on the page. Scheduled content goes back to draft when edited.",
+        "tags": [
+          "Research and media"
+        ]
+      },
+      "delete": {
+        "operationId": "ContentController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a draft that was never published.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/content/{id}/submit": {
+      "post": {
+        "operationId": "ContentController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a draft to a second editor for review.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/content/{id}/review": {
+      "post": {
+        "operationId": "ContentController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A second editor publishes now, schedules, or returns the item with notes.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/content/{id}/archive": {
+      "post": {
+        "operationId": "ContentController_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take published content off the website, or put it back.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/content/{id}/file": {
+      "post": {
+        "operationId": "ContentController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach or replace the PDF of a publication (up to 15 MB). It is virus-scanned; unscanned files are never made public.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/public/content": {
+      "get": {
+        "operationId": "ContentController_publicList",
+        "parameters": [
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "media",
+              "type": "string",
+              "enum": [
+                "research",
+                "media"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "report",
+                "insight",
+                "policy_commentary",
+                "article",
+                "interview",
+                "podcast",
+                "video",
+                "news",
+                "case_study",
+                "success_story",
+                "announcement"
+              ]
+            }
+          },
+          {
+            "name": "series",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sector",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 50,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Published research or media, newest first, with filters (type, series, topic, sector, year, text).",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/public/content/{slug}": {
+      "get": {
+        "operationId": "ContentController_publicOne",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One published item, with its corrections and sponsorship disclosure.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/public/content/{slug}/file": {
+      "get": {
+        "operationId": "ContentController_publicFile",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Download the PDF of a published item.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/public/series": {
+      "get": {
+        "operationId": "ContentController_publicSeries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "EGA Media series, with how many items each has published.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
+    "/v1/research/cohort": {
+      "get": {
+        "operationId": "ResearchController_cohort",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "frameworkId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "round",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "baseline",
+              "type": "string",
+              "enum": [
+                "baseline",
+                "progress",
+                "completion",
+                "follow_up"
+              ]
+            }
+          },
+          {
+            "name": "industry",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "default": "",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Anonymised EDIF cohort profile: average dimension scores and evidence share, and averages by region, for businesses that agreed to research use. Groups under 10 businesses are not shown; demonstration data is excluded; one framework version at a time.",
+        "tags": [
+          "Research and media"
+        ]
+      }
+    },
     "/v1/config/countries": {
       "get": {
         "operationId": "ConfigController_countries",
@@ -6064,6 +6713,31 @@
             "exclusiveMinimum": false,
             "maximum": 365,
             "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "ReviewDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "schedule",
+              "return"
+            ]
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
           }
         },
         "required": [

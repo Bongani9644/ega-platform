@@ -50,8 +50,11 @@ export class JobsService implements OnApplicationBootstrap, OnApplicationShutdow
           reminders += n[0].n;
         }
       }
-      if (closed || reminders) this.logger.log(`closed ${closed} opportunities, sent ${reminders} reminders`);
-      return { closed, reminders };
+      // Scheduled research and media content that is due becomes published (it is already shown publicly from its publish time).
+      const { rows: due } = await tx.query(`update content.item set status = 'published' where status = 'scheduled' and publish_at <= $1 returning id`, [now]);
+      const published = due.length;
+      if (closed || reminders || published) this.logger.log(`closed ${closed} opportunities, sent ${reminders} reminders, published ${published} scheduled items`);
+      return { closed, reminders, published };
     });
   }
 }

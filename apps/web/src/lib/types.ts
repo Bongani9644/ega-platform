@@ -31,6 +31,7 @@ export interface Organisation {
   verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
   isDiscoverable: boolean;
   showEdifInSearch: boolean;
+  researchConsentAt: string | null;
   isDemo: boolean;
   createdAt: string;
 }
@@ -386,4 +387,27 @@ export interface AccessRequest {
   decidedAt: string | null;
   accessEndsAt: string | null;
   accessWithdrawnAt: string | null;
+}
+
+// ---------------------------------------------------------------- research and media
+
+export interface ContentCard {
+  kind: string; seriesKey: string | null; seriesName: string | null; title: string; slug: string; summary: string;
+  topics: string[]; sectors: string[]; tags: string[]; authorName: string; sponsorName: string | null; hasMedia: boolean; hasFile: boolean; publishedAt: string;
+}
+export interface ContentPage {
+  area: 'research' | 'media'; kind: string; seriesKey: string | null; seriesName: string | null; title: string; slug: string; summary: string; body: string; transcript: string;
+  mediaUrl: string | null; topics: string[]; tags: string[]; sectors: string[]; authorName: string; sponsorName: string | null; seoDescription: string;
+  publishedAt: string; updatedAt: string; file: { fileName: string; sizeBytes: number } | null; corrections: { note: string; createdAt: string }[];
+}
+export interface ContentItem extends Omit<ContentPage, 'file'> {
+  id: string; status: 'draft' | 'in_review' | 'scheduled' | 'published' | 'archived'; publishAt: string | null; guestConsent: 'not_needed' | 'received' | 'not_received';
+  reviewNote: string; createdAt: string; createdBy: string | null; submittedBy: string | null; submittedById: string | null; approvedBy: string | null;
+  file: { fileName: string; sizeBytes: number; scanStatus: string; uploadedAt: string } | null;
+}
+export interface ContentReference {
+  series: { key: string; name: string; description: string; formats: string[] }[];
+  topics: { key: string; name: string }[];
+  researchKinds: string[];
+  mediaKinds: string[];
 }

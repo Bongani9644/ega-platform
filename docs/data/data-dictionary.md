@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0007)
+# Data dictionary (migrations 0001–0008)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -49,3 +49,8 @@
 | `org.organisation.show_edif_in_search` | Whether a listed business shows its EDIF band in supplier search | Off by default; only the business changes it |
 | `supplier.shortlist` | Businesses a searching organisation saved, with a note | Visible only to that organisation |
 | `consent.access_request` | A request to a listed business to share more: tiers, purpose, period, answer | Only the business approves or declines, only the requester withdraws; final once answered; approval creates a `consent.grant` |
+| `content.series`, `content.topic` | EGA Media series and research topics from the brief | Reference data |
+| `content.item` | A research or media item: type, series, text, transcript, embed link, topics, sectors, tags, author, guest release, sponsor, search description, status and dates | Draft → in review → scheduled or published → archived (trigger); the reviewer must differ from the submitter; no review or publishing without a guest release where one is needed; only EGA reads or writes |
+| `content.file` | The PDF of a publication | Public only when scanned clean and the item is published |
+| `content.correction` | Changes to published content | Shown on the public page |
+| `org.organisation.research_consent_at` | When a business agreed to research use | Only the business sets or withdraws it; research functions include only these businesses |

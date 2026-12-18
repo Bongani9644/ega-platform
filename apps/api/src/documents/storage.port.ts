@@ -16,6 +16,9 @@ export interface StoragePort {
 
 export const STORAGE_PORT = Symbol('STORAGE_PORT');
 
+/** Storage keys are <organisation id>/<file id>. */
+export const STORAGE_KEY = /^[0-9a-f-]+\/[0-9a-f-]+$/;
+
 const notConfigured = () =>
   new AppError(HttpStatus.SERVICE_UNAVAILABLE, 'storage_not_configured', 'Document storage is not set up yet. An administrator must configure it.');
 
@@ -40,7 +43,7 @@ export class LocalDiskStorage implements StoragePort {
     this.root = resolve(root);
   }
   private path(key: string) {
-    if (!/^[0-9a-f-]+\/[0-9a-f-]+$/.test(key)) throw new Error('invalid storage key');
+    if (!STORAGE_KEY.test(key)) throw new Error('invalid storage key');
     return join(this.root, key);
   }
   async put(key: string, bytes: Buffer) {
@@ -61,6 +64,8 @@ export class InMemoryStorage implements StoragePort {
   readonly configured = true;
   readonly objects = new Map<string, Buffer>();
   async put(key: string, bytes: Buffer) {
+    // Same key rule as real storage, so tests catch keys that storage would refuse.
+    if (!STORAGE_KEY.test(key)) throw new Error('invalid storage key');
     this.objects.set(key, Buffer.from(bytes));
   }
   async get(key: string) {

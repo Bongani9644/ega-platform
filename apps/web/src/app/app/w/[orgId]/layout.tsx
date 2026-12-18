@@ -34,6 +34,8 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/edif-framework`, label: 'EDIF framework' },
       { href: `${base}/programmes`, label: 'Programmes' },
       { href: `${base}/organisations`, label: 'Organisations' },
+      { href: `${base}/content`, label: 'Research and media' },
+      { href: `${base}/research`, label: 'Research analytics' },
       ...common,
     ];
   return [

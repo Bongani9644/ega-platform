@@ -61,6 +61,8 @@ export function PublicHeader({ signedIn }: { signedIn: boolean }) {
         </Link>
         <nav aria-label="Main" className="row" style={{ gap: 20, fontSize: 14, fontWeight: 600 }}>
           <Link href="/opportunities" style={{ color: 'var(--navy-900)', textDecoration: 'none' }}>Opportunities</Link>
+          <Link href="/research" style={{ color: 'var(--navy-900)', textDecoration: 'none' }}>Research</Link>
+          <Link href="/media" style={{ color: 'var(--navy-900)', textDecoration: 'none' }}>Media</Link>
           {signedIn ? (
             <Link href="/app" className="btn btn-primary">Go to my workspace</Link>
           ) : (

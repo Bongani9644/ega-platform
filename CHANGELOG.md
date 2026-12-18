@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 (unreleased) — Research and media publishing
+
+### Added
+- Content studio for EGA: research (reports, insights, policy commentary) and media (articles, interviews, podcast episodes, videos, news, case studies, success stories, industry announcements), the four series from the brief (The SMME Stories, Inside Corporate ESD, EGA Roundtable, Business on the Ground), topics, sectors, tags, search descriptions and web addresses.
+- Editorial workflow: draft, review by a second editor (enforced in the database), publish now or schedule, return with notes; scheduled items go live at their time. Edits to published content need a correction note, which readers see. Archive and restore; only unpublished drafts can be deleted.
+- Guest releases: episodes and interviews cannot go for review or be published until the release is on file. Sponsored content always shows the sponsor's name and that the sponsor had no editorial control.
+- Report PDFs are virus-scanned; an unscanned file is never made public.
+- Public pages: Research library with filters (topic, type, sector, year, text) and PDF downloads; Media hub with series ("Coming soon" until their first item) and format filters; item pages with safe text formatting, audio and video embeds from YouTube, Vimeo, Spotify and SoundCloud, transcripts, corrections, sharing links and search-engine descriptions. Research and Media links in the site header.
+- Research analytics for EGA researchers: EDIF averages by dimension and region, with the share of answers backed by documents, for businesses that agreed to research use only; groups under 10 hidden; demonstration data excluded; one EDIF version at a time; the "not a representative sample" rule shown with every result.
+- Businesses can agree to, or withdraw from, research use on their Sharing page.
+- New EGA roles: Editor and Researcher.
+- Migration 0008; 7 more API tests (113 in total, both database setups); the browser walk-through covers writing, second-editor publishing, a report with a PDF, the public pages and research consent (38 steps).
+
+### Fixed
+- Test file storage now applies the same key rules as real storage.
+
 ## 0.6.0 (unreleased) — Supplier search
 
 ### Added
