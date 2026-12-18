@@ -1,0 +1,57 @@
+# EGA Connect
+
+The digital ecosystem of the Enterprise Growth Alliance (EGA): one platform for SMMEs, corporates, partners, funders and EGA staff.
+The full design is in the **Technical Architecture and Implementation Plan** (v0.2) and the **platform design canvas**; this repository is the build.
+
+## Status
+
+| Stage | Scope | State |
+|---|---|---|
+| 1 | Architecture, design system, screen designs | Done |
+| 2 | **Platform foundation**: identity, organisations, roles, consent, verification, audit | **In progress**: API foundation built and tested; web app shell next |
+| 2 (cont.) | Business Passport, documents, opportunities, applications, notifications, public site | Not started |
+| 3 | Programmes, EDIF assessments, development plans, partners, funders | Not started |
+| 4 | Reporting, impact, research and media, hardening | Not started |
+
+## What is here
+
+```
+apps/api            NestJS API (modular monolith, ADR-01)
+packages/db         SQL migrations: the schema, row-level security and reference data
+infra/              Local development services (PostgreSQL, Keycloak, Mailpit) and the dev Keycloak realm
+docs/               ADRs, runbooks, security notes, data dictionary, OpenAPI contract
+```
+
+## Run it locally
+
+Needs Node 22, pnpm 10 and Docker.
+
+```bash
+pnpm install
+docker compose -f infra/docker-compose.yml up -d        # PostgreSQL, Keycloak, Mailpit
+cp .env.example apps/api/.env                              # then load it into your shell
+pnpm db:migrate
+pnpm db:bootstrap -- --admin-email you@example.org        # creates the EGA organisation and prints a one-time admin invitation
+pnpm db:seed-demo                                          # optional: clearly labelled "Sample …" demo organisations
+pnpm dev:api                                               # http://localhost:4000, API docs at /docs
+```
+
+Full steps, including Keycloak and two-step verification: [docs/runbook/local-development.md](docs/runbook/local-development.md).
+
+## Tests
+
+```bash
+pnpm --filter @ega/api test                                                     # in-process PostgreSQL, no setup
+TEST_DATABASE_URL=postgresql://ega:…@localhost:5432/postgres pnpm --filter @ega/api test   # real PostgreSQL 16
+```
+
+The tests cover tenant isolation at the database, permissions, two-step verification rules, consent grants and withdrawal,
+the verification "reason required" rule, the append-only audit log and environment safety checks.
+
+## Ground rules from the brief
+
+* No invented partners, funders, executives, figures or outcomes. Demo data is flagged `is_demo` and named "Sample …".
+* Paid features, SMS, WhatsApp, AI and external registration checks are **off** (`config.feature_flag`) until a provider is configured and verified.
+* AI never makes funding, procurement, eligibility or assessment decisions.
+* B-BBEE is a South African framework switched on by country, never assumed elsewhere.
+* Every verification decision needs a written reason, enforced by the database.

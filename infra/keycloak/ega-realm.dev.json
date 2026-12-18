@@ -1,0 +1,215 @@
+{
+  "realm": "ega",
+  "displayName": "EGA Connect",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and notUsername and notEmail and passwordHistory(5)",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "webAuthnPolicyPasswordlessRpEntityName": "EGA Connect",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en"
+  ],
+  "defaultLocale": "en",
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "no-reply@ega.invalid",
+    "fromDisplayName": "EGA Connect (development)"
+  },
+  "clientScopes": [
+    {
+      "name": "ega-api-audience",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "ega-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ega-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "authentication methods (amr)",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ega-web",
+      "name": "EGA Connect web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "email",
+        "roles",
+        "ega-api-audience"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "6f1c2a80-0000-4000-8000-000000000001",
+      "username": "smme.owner@demo.ega.invalid",
+      "email": "smme.owner@demo.ega.invalid",
+      "firstName": "Demo",
+      "lastName": "SMME Owner",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-only-password-1",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [],
+      "attributes": {
+        "ega_demo": [
+          "true"
+        ]
+      }
+    },
+    {
+      "id": "6f1c2a80-0000-4000-8000-000000000002",
+      "username": "corporate.manager@demo.ega.invalid",
+      "email": "corporate.manager@demo.ega.invalid",
+      "firstName": "Demo",
+      "lastName": "Programme Manager",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-only-password-1",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "attributes": {
+        "ega_demo": [
+          "true"
+        ]
+      }
+    },
+    {
+      "id": "6f1c2a80-0000-4000-8000-000000000003",
+      "username": "partner.practitioner@demo.ega.invalid",
+      "email": "partner.practitioner@demo.ega.invalid",
+      "firstName": "Demo",
+      "lastName": "Practitioner",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-only-password-1",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "attributes": {
+        "ega_demo": [
+          "true"
+        ]
+      }
+    },
+    {
+      "id": "6f1c2a80-0000-4000-8000-000000000004",
+      "username": "funder.officer@demo.ega.invalid",
+      "email": "funder.officer@demo.ega.invalid",
+      "firstName": "Demo",
+      "lastName": "Funding Officer",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-only-password-1",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "attributes": {
+        "ega_demo": [
+          "true"
+        ]
+      }
+    },
+    {
+      "id": "6f1c2a80-0000-4000-8000-000000000005",
+      "username": "ega.admin@demo.ega.invalid",
+      "email": "ega.admin@demo.ega.invalid",
+      "firstName": "Demo",
+      "lastName": "EGA Administrator",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-only-password-1",
+          "temporary": false
+        }
+      ],
+      "requiredActions": [
+        "CONFIGURE_TOTP"
+      ],
+      "attributes": {
+        "ega_demo": [
+          "true"
+        ]
+      }
+    }
+  ]
+}

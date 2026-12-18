@@ -1,0 +1,1041 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness and database check.",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/v1/config/countries": {
+      "get": {
+        "operationId": "ConfigController_countries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Countries, with whether EGA Connect is open there yet.",
+        "tags": [
+          "Configuration"
+        ]
+      }
+    },
+    "/v1/config/countries/{code}/regions": {
+      "get": {
+        "operationId": "ConfigController_regions",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Regions of a country (provinces in South Africa).",
+        "tags": [
+          "Configuration"
+        ]
+      }
+    },
+    "/v1/config/industries": {
+      "get": {
+        "operationId": "ConfigController_industries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Industry taxonomy.",
+        "tags": [
+          "Configuration"
+        ]
+      }
+    },
+    "/v1/config/feature-flags": {
+      "get": {
+        "operationId": "ConfigController_flags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Which optional capabilities are switched on (payments, SMS, AI and others).",
+        "tags": [
+          "Configuration"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "MeController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The signed-in user and the organisation workspaces they belong to.",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/v1/organisations": {
+      "post": {
+        "operationId": "OrganisationsController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register a new organisation. The signed-in user becomes its owner or admin.",
+        "tags": [
+          "Organisations"
+        ]
+      }
+    },
+    "/v1/organisations/current": {
+      "get": {
+        "operationId": "OrganisationsController_current",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The organisation the request acts in.",
+        "tags": [
+          "Organisations"
+        ]
+      },
+      "patch": {
+        "operationId": "OrganisationsController_update",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit the organisation profile.",
+        "tags": [
+          "Organisations"
+        ]
+      }
+    },
+    "/v1/organisations/current/verification": {
+      "post": {
+        "operationId": "OrganisationsController_submitVerification",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask EGA to verify the organisation.",
+        "tags": [
+          "Organisations"
+        ]
+      }
+    },
+    "/v1/organisations/current/members": {
+      "get": {
+        "operationId": "MembersController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Members of the current organisation and open invitations.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/v1/organisations/current/invitations": {
+      "post": {
+        "operationId": "MembersController_invite",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite someone to the organisation. They receive an email with a one-time link.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/v1/invitations/accept": {
+      "post": {
+        "operationId": "MembersController_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept an invitation with the token from the email. The signed-in email must match.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/v1/organisations/current/members/{membershipId}": {
+      "patch": {
+        "operationId": "MembersController_changeRole",
+        "parameters": [
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a member's role.",
+        "tags": [
+          "Members"
+        ]
+      },
+      "delete": {
+        "operationId": "MembersController_remove",
+        "parameters": [
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a member from the organisation.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/v1/organisations/current/roles": {
+      "get": {
+        "operationId": "MembersController_roles",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Roles that can be given to members of this kind of organisation, with their permissions.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/v1/consent-grants": {
+      "get": {
+        "operationId": "ConsentController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Grants this organisation has given (as an SMME) or received (as a recipient).",
+        "tags": [
+          "Consent and data sharing"
+        ]
+      },
+      "post": {
+        "operationId": "ConsentController_create",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give another organisation access to more of your Business Passport.",
+        "tags": [
+          "Consent and data sharing"
+        ]
+      }
+    },
+    "/v1/consent-grants/{grantId}/withdraw": {
+      "post": {
+        "operationId": "ConsentController_withdraw",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "grantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Withdraw a grant. Access ends immediately.",
+        "tags": [
+          "Consent and data sharing"
+        ]
+      }
+    },
+    "/v1/consent-grants/access-log": {
+      "get": {
+        "operationId": "ConsentController_accessLog",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Who viewed this organisation's shared or confidential information.",
+        "tags": [
+          "Consent and data sharing"
+        ]
+      }
+    },
+    "/v1/admin/organisations": {
+      "get": {
+        "operationId": "AdminController_organisations",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "description": "The EGA organisation's id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "smme",
+                "corporate",
+                "partner",
+                "funder",
+                "ega"
+              ]
+            }
+          },
+          {
+            "name": "verificationStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "unverified",
+                "pending",
+                "verified",
+                "rejected"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 50,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "exclusiveMinimum": false,
+              "default": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All organisations, filterable by type and verification status.",
+        "tags": [
+          "EGA administration"
+        ]
+      }
+    },
+    "/v1/admin/verification-cases": {
+      "get": {
+        "operationId": "AdminController_queue",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "description": "The EGA organisation's id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verification queue, oldest first.",
+        "tags": [
+          "EGA administration"
+        ]
+      }
+    },
+    "/v1/admin/verification-cases/{caseId}/decision": {
+      "post": {
+        "operationId": "AdminController_decide",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "description": "The EGA organisation's id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "caseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify, reject or ask for more information. A written reason is required.",
+        "tags": [
+          "EGA administration"
+        ]
+      }
+    },
+    "/v1/audit-events": {
+      "get": {
+        "operationId": "AuditController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 100,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The organisation's audit log (EGA auditors see the whole platform). Newest first; page with ?before=<id>.",
+        "tags": [
+          "Audit"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "EGA Connect API",
+    "description": "Enterprise Growth Alliance digital ecosystem. Send X-Org-Id to act inside an organisation workspace.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "smme",
+              "corporate",
+              "partner",
+              "funder"
+            ]
+          },
+          "legalName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "tradingName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "legalStructure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "registrationNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "regionCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "industryCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "type",
+          "legalName",
+          "countryCode"
+        ]
+      },
+      "UpdateDto": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "tradingName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "legalStructure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "registrationNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "regionCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "industryCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 300
+          },
+          "isDiscoverable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InviteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "roleKey": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "email",
+          "roleKey"
+        ]
+      },
+      "AcceptDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ChangeRoleDto": {
+        "type": "object",
+        "properties": {
+          "roleKey": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "roleKey"
+        ]
+      },
+      "GrantDto": {
+        "type": "object",
+        "properties": {
+          "recipientOrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tiers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "platform",
+                "shared",
+                "confidential"
+              ]
+            }
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          },
+          "lawfulBasis": {
+            "type": "string",
+            "enum": [
+              "consent",
+              "contract",
+              "legitimate_interest"
+            ],
+            "default": "consent"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "application",
+              "enrolment",
+              "engagement",
+              "direct"
+            ],
+            "default": "direct"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "recipientOrganisationId",
+          "tiers",
+          "purpose"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "rejected",
+              "info_requested"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "decision",
+          "reason"
+        ]
+      }
+    }
+  }
+}

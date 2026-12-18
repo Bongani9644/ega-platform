@@ -1,0 +1,17 @@
+{
+  "name": "ega-platform",
+  "private": true,
+  "description": "EGA Connect: Enterprise Growth Alliance digital ecosystem",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @ega/api db:migrate",
+    "db:bootstrap": "pnpm --filter @ega/api db:bootstrap",
+    "db:seed-demo": "pnpm --filter @ega/api db:seed-demo",
+    "dev:api": "pnpm --filter @ega/api dev"
+  }
+}

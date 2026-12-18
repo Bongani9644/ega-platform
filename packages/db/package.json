@@ -1,0 +1,7 @@
+{
+  "name": "@ega/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SQL migrations for the EGA platform. Applied in file-name order by the API's migration runner.",
+  "files": ["migrations"]
+}
