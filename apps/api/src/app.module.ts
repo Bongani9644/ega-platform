@@ -24,6 +24,8 @@ import { JobsService } from './opportunities/jobs.service';
 import { OpportunitiesController } from './opportunities/opportunities.controller';
 import { ContentController } from './content/content.controller';
 import { ResearchController } from './content/research.controller';
+import { FundingController } from './support/funding.controller';
+import { SupportController } from './support/support.controller';
 import { SuppliersController } from './suppliers/suppliers.controller';
 import { ProgrammesController } from './programmes/programmes.controller';
 import { PassportController } from './passport/passport.controller';
@@ -69,6 +71,8 @@ export class AppModule {
         HealthController,
         ProgrammesController,
         SuppliersController,
+        SupportController,
+        FundingController,
         ContentController,
         ResearchController,
         ConfigController,

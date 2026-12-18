@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0008)
+# Data dictionary (migrations 0001–0009)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -54,3 +54,10 @@
 | `content.file` | The PDF of a publication | Public only when scanned clean and the item is published |
 | `content.correction` | Changes to published content | Shown on the public page |
 | `org.organisation.research_consent_at` | When a business agreed to research use | Only the business sets or withdraws it; research functions include only these businesses |
+| `engage.partner_profile`, `funding.funder_profile` | Service and funding profiles | Each organisation edits its own; listed only when verified |
+| `engage.engagement` | Support between a business and a partner: origin (business request or EGA referral), services, message, status, what the business agreed to share, the consent grant | Proposed → requested → active → completed or cancelled, or declined (trigger); the grant is created when the partner accepts and revoked when it ends; the partner never sees a referral the business has not accepted |
+| `engage.session`, `engage.progress_report` | Sessions and progress reports in an engagement | Only the partner, only while active |
+| `engage.review` | The business's rating of a completed engagement, and the partner's one response | One per engagement |
+| `apply.application.requested_amount` | The amount asked for on a funding application | Business, while drafting |
+| `funding.decision`, `funding.disbursement` | Approved amount for a successful funding application, and each payment made | Funder only; payments never above the approval |
+| `funding.referral` | A suggestion that a business apply for a funding opportunity | EGA, or a partner in an active engagement with the business |

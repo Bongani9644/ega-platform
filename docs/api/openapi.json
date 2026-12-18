@@ -1782,6 +1782,1039 @@
         ]
       }
     },
+    "/v1/partner-profile": {
+      "get": {
+        "operationId": "SupportController_partnerProfile",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Development partners and support"
+        ]
+      },
+      "put": {
+        "operationId": "SupportController_savePartnerProfile",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your service profile: what you do, which services, where. Shown in the support directory once EGA has verified your organisation.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/funder-profile": {
+      "get": {
+        "operationId": "SupportController_funderProfile",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Development partners and support"
+        ]
+      },
+      "put": {
+        "operationId": "SupportController_saveFunderProfile",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FunderProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your funding profile: types of funding, amounts, sectors, regions and guidance on getting ready to apply.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/support-directory": {
+      "get": {
+        "operationId": "SupportController_directory",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "name": "service",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 60,
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "default": "",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Development partners and funders verified by EGA, with their profiles. Ratings appear once a partner has three reviews.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements": {
+      "get": {
+        "operationId": "SupportController_engagements",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Engagements your organisation is part of (EGA: all). Partners do not see EGA referrals until the business accepts them.",
+        "tags": [
+          "Development partners and support"
+        ]
+      },
+      "post": {
+        "operationId": "SupportController_request",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A business asks a verified partner for support, agreeing to share its Passport with that partner for the engagement if it accepts.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/referrals": {
+      "post": {
+        "operationId": "SupportController_refer",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferralDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "EGA suggests a partner to a business. Nothing is shared and the partner is not told until the business accepts.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}": {
+      "get": {
+        "operationId": "SupportController_one",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/referral-answer": {
+      "post": {
+        "operationId": "SupportController_answerReferral",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptReferralDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The business accepts an EGA referral (agreeing to share with the partner if it accepts) or declines it.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/response": {
+      "post": {
+        "operationId": "SupportController_respond",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespondDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The partner accepts (the business's agreement then opens its shared information to the partner for this engagement only) or declines.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/close": {
+      "post": {
+        "operationId": "SupportController_close",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "End an active engagement (completed or cancelled, with a reason), or withdraw a request. Sharing with the partner ends at once.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/sessions": {
+      "post": {
+        "operationId": "SupportController_addSession",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a session or intervention delivered in an active engagement. The business sees it.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagement-sessions/{id}": {
+      "delete": {
+        "operationId": "SupportController_deleteSession",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/reports": {
+      "post": {
+        "operationId": "SupportController_addReport",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Write a progress report for the business.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/review": {
+      "post": {
+        "operationId": "SupportController_review",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The business rates a completed engagement. A partner's average shows in the directory once it has three reviews.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/engagements/{id}/review/response": {
+      "post": {
+        "operationId": "SupportController_respondToReview",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewResponseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/partner/businesses": {
+      "get": {
+        "operationId": "SupportController_businesses",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "For partners: every business you support, from programme assignments and direct engagements.",
+        "tags": [
+          "Development partners and support"
+        ]
+      }
+    },
+    "/v1/funding/opportunities": {
+      "get": {
+        "operationId": "FundingController_opportunities",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your funding opportunities with counts for each stage.",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
+    "/v1/funding/opportunities/{id}/pipeline": {
+      "get": {
+        "operationId": "FundingController_pipeline",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Referred, applied, under assessment, approved, paid out and declined, each recorded separately. An approval is not a payment.",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
+    "/v1/funding/opportunities/{id}/pipeline.csv": {
+      "get": {
+        "operationId": "FundingController_pipelineCsv",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Funding outcomes as CSV (opens in Excel).",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
+    "/v1/funding/applications/{id}/decision": {
+      "put": {
+        "operationId": "FundingController_decision",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record the approved amount for a funding application you marked successful.",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
+    "/v1/funding/applications/{id}/disbursements": {
+      "post": {
+        "operationId": "FundingController_disburse",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisbursementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a payment actually made. Payments cannot exceed the approved amount.",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
+    "/v1/funding/applications/{id}": {
+      "get": {
+        "operationId": "FundingController_application",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Funding status of one application: requested, approved and paid out, with each payment. For the business and the funder.",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
+    "/v1/funding/referrals": {
+      "post": {
+        "operationId": "FundingController_refer",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferralDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suggest a published funding opportunity to a business (EGA, or a partner in an active engagement with it). It is a suggestion only.",
+        "tags": [
+          "Funding"
+        ]
+      },
+      "get": {
+        "operationId": "FundingController_referrals",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Funding opportunities suggested to your business, or suggested by your organisation.",
+        "tags": [
+          "Funding"
+        ]
+      }
+    },
     "/v1/content-reference": {
       "get": {
         "operationId": "ContentController_reference",
@@ -6719,6 +7752,331 @@
           "decision"
         ]
       },
+      "PartnerProfileDto": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "enum": [
+                "incubator",
+                "accelerator",
+                "business_adviser",
+                "training_provider",
+                "mentor",
+                "professional_services",
+                "industry_association",
+                "technology_partner"
+              ]
+            },
+            "default": []
+          },
+          "services": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "default": []
+          },
+          "regions": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "default": []
+          },
+          "specialisations": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000,
+            "default": ""
+          },
+          "fees": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          },
+          "accepting": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "FunderProfileDto": {
+        "type": "object",
+        "properties": {
+          "fundingTypes": {
+            "type": "array",
+            "maxItems": 9,
+            "items": {
+              "type": "string",
+              "enum": [
+                "grant",
+                "loan",
+                "working_capital",
+                "development_finance",
+                "equity",
+                "angel",
+                "venture_capital",
+                "industry_specific",
+                "government"
+              ]
+            },
+            "default": []
+          },
+          "minAmount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000000000000,
+            "exclusiveMaximum": false,
+            "nullable": true
+          },
+          "maxAmount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000000000000,
+            "exclusiveMaximum": false,
+            "nullable": true
+          },
+          "sectors": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "default": []
+          },
+          "regions": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "default": []
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000,
+            "default": ""
+          },
+          "readinessGuidance": {
+            "type": "string",
+            "maxLength": 6000,
+            "default": ""
+          }
+        }
+      },
+      "RequestDto": {
+        "type": "object",
+        "properties": {
+          "partnerOrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "services": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "default": []
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "shareConfidential": {
+            "type": "boolean",
+            "default": false
+          },
+          "consent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "partnerOrganisationId",
+          "message",
+          "consent"
+        ]
+      },
+      "ReferralDto": {
+        "type": "object",
+        "properties": {
+          "opportunityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "smmeOrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          }
+        },
+        "required": [
+          "opportunityId",
+          "smmeOrganisationId"
+        ]
+      },
+      "AcceptReferralDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "decline"
+            ]
+          },
+          "shareConfidential": {
+            "type": "boolean",
+            "default": false
+          },
+          "consent": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "RespondDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "decline"
+            ]
+          },
+          "response": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "CloseDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "cancelled"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "outcome",
+          "reason"
+        ]
+      },
+      "SessionDto": {
+        "type": "object",
+        "properties": {
+          "interventionKey": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "advisory",
+              "training",
+              "mentoring",
+              "implementation",
+              "other"
+            ]
+          },
+          "deliveredOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000,
+            "exclusiveMaximum": false,
+            "default": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3000
+          },
+          "planItemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "interventionKey",
+          "sessionType",
+          "deliveredOn",
+          "description"
+        ]
+      },
+      "ReportDto": {
+        "type": "object",
+        "properties": {
+          "periodLabel": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "progress": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "nextSteps": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "concerns": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          }
+        },
+        "required": [
+          "periodLabel",
+          "progress"
+        ]
+      },
       "ReviewDto": {
         "type": "object",
         "properties": {
@@ -6742,6 +8100,65 @@
         },
         "required": [
           "decision"
+        ]
+      },
+      "ReviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "response"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "under_review",
+              "shortlisted",
+              "successful",
+              "unsuccessful"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "DisbursementDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 1000000000000,
+            "exclusiveMaximum": false
+          },
+          "paidOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120,
+            "default": ""
+          }
+        },
+        "required": [
+          "amount",
+          "paidOn"
         ]
       },
       "RegisterDto": {
@@ -6904,27 +8321,6 @@
           "purpose"
         ]
       },
-      "DecisionDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "under_review",
-              "shortlisted",
-              "successful",
-              "unsuccessful"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "status"
-        ]
-      },
       "SaveSectionDto": {
         "type": "object",
         "properties": {
@@ -6976,6 +8372,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "requestedAmount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000000000000,
+            "exclusiveMaximum": false,
+            "nullable": true
           }
         }
       },

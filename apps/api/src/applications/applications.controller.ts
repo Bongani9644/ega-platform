@@ -14,8 +14,10 @@ const DraftSchema = z
   .object({
     answers: z.record(z.string().max(40), z.string().max(4000)).optional(),
     documentIds: z.array(z.string().uuid()).max(30).optional(),
+    /** For funding opportunities: the amount the business asks for, in its currency. */
+    requestedAmount: z.number().min(0).max(1e12).nullable().optional(),
   })
-  .refine((v) => v.answers !== undefined || v.documentIds !== undefined, 'Send answers or documents.');
+  .refine((v) => v.answers !== undefined || v.documentIds !== undefined || v.requestedAmount !== undefined, 'Send answers, documents or an amount.');
 class DraftDto extends createZodDto(DraftSchema) {}
 
 const SubmitSchema = z.object({
@@ -41,6 +43,7 @@ interface AppRow {
   id: string; opportunity_id: string; org_id: string; status: string; answers: Record<string, string>; document_ids: string[];
   consent_grant_id: string | null; eligibility: unknown; submitted_at: string | null; decided_at: string | null; decision_reason: string | null;
   created_at: string; updated_at: string;
+  requested_amount?: string | null;
   title: string; kind: string; closes_at: string; opp_status: string; questions: { key: string; label: string; help: string; required: boolean }[];
   required_documents: string[]; share_tiers: string[]; provider_id: string; provider_name: string; applicant_name: string; applicant_demo: boolean;
 }
@@ -64,6 +67,7 @@ function summary(r: AppRow) {
     opportunity: { id: r.opportunity_id, title: r.title, kind: r.kind, closesAt: r.closes_at, status: r.opp_status, provider: { id: r.provider_id, name: r.provider_name } },
     applicant: { id: r.org_id, name: r.applicant_name, isDemo: r.applicant_demo },
     eligibility: r.eligibility,
+    requestedAmount: r.requested_amount === null || r.requested_amount === undefined ? null : Number(r.requested_amount),
   };
 }
 
@@ -190,6 +194,10 @@ export class ApplicationsController {
       if (body.documentIds) {
         const { rows } = await tx.query<{ n: number }>('select count(*)::int as n from doc.document where id = any($1) and org_id = $2 and deleted_at is null', [body.documentIds, ctx.org!.id]);
         if (rows[0].n !== new Set(body.documentIds).size) throw Errors.invalid('invalid_document', 'Choose documents from your own Passport.');
+      }
+      if (body.requestedAmount !== undefined) {
+        if (r.kind !== 'funding') throw Errors.invalid('not_applicable', 'An amount is only asked for on funding opportunities.');
+        await tx.query('update apply.application set requested_amount = $2 where id = $1', [id, body.requestedAmount]);
       }
       try {
         await tx.query('update apply.application set answers = coalesce($2, answers), document_ids = coalesce($3, document_ids) where id = $1', [

@@ -23,6 +23,7 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/opportunities`, label: 'Opportunities' },
       { href: `${base}/applications`, label: 'Applications' },
       { href: `${base}/programmes`, label: 'Programmes' },
+      { href: `${base}/engagements`, label: 'Support' },
       { href: `${base}/sharing`, label: 'Sharing and access' },
       ...common,
     ];
@@ -34,6 +35,7 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/edif-framework`, label: 'EDIF framework' },
       { href: `${base}/programmes`, label: 'Programmes' },
       { href: `${base}/organisations`, label: 'Organisations' },
+      { href: `${base}/engagements`, label: 'Engagements' },
       { href: `${base}/content`, label: 'Research and media' },
       { href: `${base}/research`, label: 'Research analytics' },
       ...common,
@@ -43,7 +45,9 @@ function navFor(type: OrgType, base: string) {
     { href: `${base}/opportunities`, label: 'Opportunities' },
     { href: `${base}/suppliers`, label: 'Supplier search' },
     { href: `${base}/programmes`, label: 'Programmes' },
-    ...(type === 'partner' ? [{ href: `${base}/assessments`, label: 'Assessments' }] : []),
+    ...(type === 'partner' ? [{ href: `${base}/engagements`, label: 'Businesses and referrals' }, { href: `${base}/assessments`, label: 'Assessments' }] : []),
+    ...(type === 'funder' ? [{ href: `${base}/funding`, label: 'Funding pipeline' }] : []),
+    ...(type === 'partner' || type === 'funder' ? [{ href: `${base}/service-profile`, label: type === 'partner' ? 'Service profile' : 'Funding profile' }] : []),
     { href: `${base}/shared`, label: 'Shared with us' },
     ...common,
   ];

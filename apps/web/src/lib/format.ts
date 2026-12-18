@@ -294,3 +294,39 @@ Object.assign(ACTION_LABEL, {
   'content.published': 'Content published', 'content.archived': 'Content taken off the website', 'content.restored': 'Content put back on the website',
   'content.deleted': 'Draft deleted', 'content.file_uploaded': 'Publication file uploaded',
 });
+
+export const PARTNER_KIND: Record<string, string> = {
+  incubator: 'Incubator', accelerator: 'Accelerator', business_adviser: 'Business adviser', training_provider: 'Training provider', mentor: 'Mentor',
+  professional_services: 'Professional services', industry_association: 'Industry association', technology_partner: 'Technology implementation partner',
+};
+export const FUNDING_TYPE: Record<string, string> = {
+  grant: 'Grants', loan: 'Loans', working_capital: 'Working capital', development_finance: 'Development finance', equity: 'Equity investment',
+  angel: 'Angel investment', venture_capital: 'Venture capital', industry_specific: 'Industry-specific funding', government: 'Government funding',
+};
+export const ENGAGEMENT_STATUS: Record<string, { label: string; tone: string }> = {
+  proposed: { label: 'Suggested by EGA', tone: 'badge badge-yellow' },
+  requested: { label: 'Waiting for the partner', tone: 'badge badge-yellow' },
+  active: { label: 'Active', tone: 'badge badge-green' },
+  declined: { label: 'Declined', tone: 'badge' },
+  completed: { label: 'Completed', tone: 'badge' },
+  cancelled: { label: 'Ended', tone: 'badge' },
+};
+export const SESSION_TYPE: Record<string, string> = { advisory: 'Advisory session', training: 'Training', mentoring: 'Mentoring', implementation: 'Implementation work', other: 'Other' };
+export const FUNDING_STAGE: Record<string, { label: string; tone: string }> = {
+  applied: { label: 'Applied', tone: 'badge' },
+  under_assessment: { label: 'Under assessment', tone: 'badge badge-yellow' },
+  approved_amount_missing: { label: 'Successful, amount not recorded', tone: 'badge badge-yellow' },
+  approved: { label: 'Approved, not yet paid', tone: 'badge badge-green' },
+  disbursed: { label: 'Fully paid out', tone: 'badge badge-green' },
+  declined: { label: 'Declined', tone: 'badge' },
+  withdrawn: { label: 'Withdrawn', tone: 'badge' },
+};
+
+Object.assign(ACTION_LABEL, {
+  'partner.profile_updated': 'Service profile updated', 'funder.profile_updated': 'Funding profile updated',
+  'engagement.requested': 'Support requested', 'engagement.referred': 'Business referred to a partner', 'engagement.referral_accepted': 'Referral accepted',
+  'engagement.referral_declined': 'Referral declined', 'engagement.accepted': 'Engagement accepted', 'engagement.declined': 'Engagement declined',
+  'engagement.completed': 'Engagement completed', 'engagement.cancelled': 'Engagement ended', 'engagement.session_recorded': 'Support session recorded',
+  'engagement.session_removed': 'Support session removed', 'engagement.report_written': 'Progress report written', 'engagement.reviewed': 'Engagement reviewed',
+  'funding.approval_recorded': 'Funding approval recorded', 'funding.disbursement_recorded': 'Funding payment recorded', 'funding.referred': 'Funding opportunity suggested',
+});

@@ -5,8 +5,8 @@ import { ActionForm, SubmitButton } from '@/components/forms';
 import { MatchList } from '@/components/opportunity';
 import { EmptyState, PageHeader, TierBadge, VerificationBadge } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
-import { APPLICATION_STATUS, closingLabel, displayValue, formatDate } from '@/lib/format';
-import type { ApplicationDetail, DocumentItem, Passport, Tier } from '@/lib/types';
+import { APPLICATION_STATUS, closingLabel, displayValue, formatDate, formatValue } from '@/lib/format';
+import type { ApplicationDetail, DocumentItem, FundingStatus, Passport, Tier } from '@/lib/types';
 import { workspace } from '@/lib/workspace';
 import { saveOrSubmitApplication, withdrawApplication } from '@/app/app/actions';
 
@@ -58,9 +58,16 @@ export default async function ApplicationPage({ params }: { params: Promise<{ or
     </section>
   );
 
+  const funding = a.opportunity.kind === 'funding' ? await api<FundingStatus>(`/v1/funding/applications/${appId}`, { orgId }).catch(() => null) : null;
   const questions = (
     <section className="card stack" aria-labelledby="s2">
       <h2 id="s2" className="section-title">2. Questions</h2>
+      {a.opportunity.kind === 'funding' ? (
+        <div className="field" style={{ maxWidth: 320 }}>
+          <label htmlFor="a-amount">Amount you are asking for (rand)</label>
+          {canEdit ? <input id="a-amount" name="requestedAmount" className="input" inputMode="decimal" defaultValue={a.requestedAmount ?? ''} /> : <p id="a-amount">{a.requestedAmount !== null && a.requestedAmount !== undefined ? formatValue('money', a.requestedAmount) : <span className="muted">Not given</span>}</p>}
+        </div>
+      ) : null}
       {a.questions.length ? a.questions.map((q) => (
         <div key={q.key} className="field">
           <label htmlFor={`a-${q.key}`}>{q.label} {q.required ? null : <span className="muted">(optional)</span>}</label>
@@ -74,6 +81,20 @@ export default async function ApplicationPage({ params }: { params: Promise<{ or
       )) : <p className="muted small">This opportunity has no questions.</p>}
     </section>
   );
+
+  const fundingCard = funding && (funding.approved || funding.paid > 0 || a.status === 'successful') ? (
+    <section className="card stack" aria-labelledby="sf">
+      <h2 id="sf" className="section-title">Funding</h2>
+      <div className="kpis">
+        <div className="kpi"><div className="v">{funding.requested !== null ? formatValue('money', funding.requested) : '—'}</div><div className="l">You asked for</div></div>
+        <div className="kpi"><div className="v">{funding.approved ? formatValue('money', funding.approved.amount) : 'Not recorded yet'}</div><div className="l">Approved{funding.approved ? ` on ${formatDate(funding.approved.decidedOn)}` : ''}</div></div>
+        <div className="kpi"><div className="v">{formatValue('money', funding.paid)}</div><div className="l">Paid out so far ({funding.payments.length} {funding.payments.length === 1 ? 'payment' : 'payments'})</div></div>
+      </div>
+      {funding.approved?.conditions ? <p className="small"><span className="strong">Conditions: </span>{funding.approved.conditions}</p> : null}
+      {funding.payments.length ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{funding.payments.map((p) => <li key={p.id}>{formatDate(p.paidOn)}: {formatValue('money', p.amount)}{p.reference ? ` (${p.reference})` : ''}</li>)}</ul> : null}
+      <p className="muted small">{funding.notice} An approval is not a payment; amounts are as recorded by the funder.</p>
+    </section>
+  ) : null;
 
   const documents = (
     <section className="card stack" aria-labelledby="s3">
@@ -154,7 +175,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ or
               </div>
             </ActionForm>
           ) : (
-            <>{business}{questions}{documents}{sharing}</>
+            <>{fundingCard}{business}{questions}{documents}{sharing}</>
           )}
         </div>
         <aside className="stack-lg" style={{ flex: '1 1 300px' }}>

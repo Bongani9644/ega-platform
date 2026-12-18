@@ -157,6 +157,16 @@ export interface ApplicationSummary {
   applicant: { id: string; name: string; isDemo: boolean };
   eligibility: Match | null;
   applicantVerification?: string;
+  requestedAmount?: number | null;
+}
+
+export interface FundingStatus {
+  status: string;
+  requested: number | null;
+  approved: { amount: number; decidedOn: string; conditions: string } | null;
+  paid: number;
+  payments: { id: string; amount: number; paidOn: string; reference: string }[];
+  notice: string;
 }
 
 export interface ApplicationDetail extends ApplicationSummary {
@@ -410,4 +420,36 @@ export interface ContentReference {
   topics: { key: string; name: string }[];
   researchKinds: string[];
   mediaKinds: string[];
+}
+
+// ---------------------------------------------------------------- partners, engagements and funding
+
+export interface DirectoryEntry {
+  id: string; name: string; type: 'partner' | 'funder'; regionCode: string | null; isDemo: boolean;
+  partner: { kinds: string[]; services: string[]; regions: string[]; specialisations: string; description: string; fees: string; accepting: boolean; reviews: number; rating: number | null } | null;
+  funder: { fundingTypes: string[]; minAmount: number | null; maxAmount: number | null; sectors: string[]; regions: string[]; description: string; readinessGuidance: string } | null;
+}
+
+export interface Engagement {
+  id: string; partnerId: string; partnerName: string; businessId: string; businessName: string; businessIsDemo: boolean;
+  origin: 'business_request' | 'ega_referral'; referredBy: string | null; services: string[]; message: string;
+  status: 'proposed' | 'requested' | 'active' | 'declined' | 'completed' | 'cancelled'; shareTiers: string[]; response: string; closedReason: string;
+  createdAt: string; acceptedAt: string | null; closedAt: string | null; sessions: number; hours: number; lastSession: string | null;
+}
+
+export interface EngagementDetail extends Omit<Engagement, 'sessions'> {
+  yourSide: 'business' | 'partner' | 'ega' | 'other';
+  sessions: { id: string; interventionKey: string; interventionName: string; sessionType: string; deliveredOn: string; hours: number; description: string; planItemId: string | null; recordedBy: string | null }[];
+  reports: { id: string; periodLabel: string; progress: string; nextSteps: string; concerns: string; createdAt: string; writtenBy: string | null }[];
+  review: { rating: number; comment: string; partnerResponse: string; createdAt: string } | null;
+  planActions: { id: string; action: string; gap: string; status: string; targetDate: string | null; progressNote: string }[];
+  can: { acceptReferral: boolean; respond: boolean; record: boolean; close: boolean; withdraw: boolean; review: boolean; respondToReview: boolean; viewPassport: boolean };
+}
+
+export interface PipelineApplication {
+  applicationId: string; business: { id: string; name: string; isDemo: boolean }; status: string; stage: string; submittedAt: string | null; decidedAt: string | null;
+  referred: boolean; requested: number | null; approved: number | null; decidedOn: string | null; conditions: string | null; paid: number; tranches: number; lastPaid: string | null;
+}
+export interface PipelineSummary {
+  referred: number; applied: number; underAssessment: number; approved: number; approvedAmount: number; disbursed: number; disbursedAmount: number; declined: number; withdrawn: number; requestedAmount: number;
 }

@@ -16,7 +16,7 @@ The full design is in the **Technical Architecture and Implementation Plan** (v0
 | 2 (cont.) | Full public website (About, Connect, Advisory, Research, Media, Events) | Waiting for EGA's content |
 | 3 | **Supplier search**: listed businesses only, visibility respected, shortlists, requests to see more | **Built and tested** |
 | 3 | **Research and media**: content studio with second-editor review, scheduling, corrections and sponsorship disclosure; public Research library and Media hub; research analytics on consented, anonymised data | **Built and tested** |
-| 3 (cont.) | Partner and funder tools beyond programmes | Not started |
+| 3 | **Partner and funding portals**: service and funding profiles, support directory, engagements with consent-based sharing, sessions, progress reports and reviews; funding pipeline keeping requested, approved and paid out apart | **Built and tested** |
 | 4 | Hardening, deployment | Not started |
 
 ## What is here

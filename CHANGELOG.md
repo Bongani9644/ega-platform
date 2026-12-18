@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 (unreleased) — Development partner and funding portals
+
+### Added
+- Service profiles for development partners (kind of partner, services from the EDIF intervention library, regions, specialisations, fees, whether they take on businesses) and funding profiles for funders (types of funding, amount range, sectors, regions, guidance on getting ready to apply).
+- "Find support" directory of verified partners and funders with profiles, filtered by type, support needed and region. Partner ratings show only after three reviews.
+- Engagements: a business asks a partner for support, or EGA refers a business, which the business must accept. When the partner accepts, the business's agreement becomes a consent grant for that engagement only; ending the engagement ends the sharing at once (enforced in the database). Partners record sessions (linked to the business's development-plan actions that name them) and progress reports; the business sees both; the business reviews a completed engagement and the partner may respond once.
+- Partner workspace: requests and referrals, and every business supported through programmes or direct engagements.
+- Funding pipeline for funders: referred, applied, under assessment, approved and paid out, each recorded separately. Approvals only for successful funding applications; each payment recorded when made and never above the approved amount (enforced in the database). Partly and fully paid out are shown apart. CSV export of outcomes.
+- Businesses state the amount they ask for on funding applications and see requested, approved and paid-out amounts on their application. EGA, and partners in an active engagement, can suggest funding opportunities; suggestions are labelled as suggestions, never approvals.
+- Migration 0009; 6 more API tests (119 in total, both database setups); the browser walk-through covers a partner's profile, a request, acceptance, a session, a report, completion with a review and the end of sharing, and a funder's approval and partial payment (42 steps).
+
 ## 0.7.0 (unreleased) — Research and media publishing
 
 ### Added

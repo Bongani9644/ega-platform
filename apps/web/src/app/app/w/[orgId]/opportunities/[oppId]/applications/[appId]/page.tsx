@@ -44,6 +44,11 @@ export default async function ReviewApplication({ params }: { params: Promise<{ 
         You see only what {a.applicant.name} agreed to share for this application. Your views are recorded in their access log.
         {!a.sharingActive ? ' Their sharing has ended, so their Passport and documents are no longer available to you.' : ''}
       </div>
+      {a.opportunity.kind === 'funding' && a.status === 'successful' && a.viewer === 'provider' ? (
+        <div role="note" className="alert alert-success">
+          Successful. <Link href={`/app/w/${orgId}/funding/${a.opportunity.id}`}>Record the approved amount and each payment in the funding pipeline</Link>. An approval is not a payment.
+        </div>
+      ) : null}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div className="stack-lg" style={{ flex: '999 1 560px', minWidth: 0 }}>
           <section className="card stack" aria-labelledby="eligibility">

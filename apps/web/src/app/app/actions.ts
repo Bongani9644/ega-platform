@@ -360,7 +360,10 @@ export async function saveApplicationDraft(orgId: string, applicationId: string,
   const answers: Record<string, string> = {};
   for (const k of questionKeys) answers[k] = String(fd.get(`a:${k}`) ?? '').trim();
   try {
-    await api(`/v1/applications/${applicationId}`, { method: 'PATCH', orgId, body: { answers, documentIds: list(fd, 'documentIds') } });
+    const amount = fd.get('requestedAmount');
+    const requestedAmount = typeof amount === 'string' && amount.trim() ? Number(amount.replace(/[\s,]/g, '')) : amount === null ? undefined : null;
+    if (typeof requestedAmount === 'number' && !Number.isFinite(requestedAmount)) return { error: 'Enter the amount you are asking for as a number.' };
+    await api(`/v1/applications/${applicationId}`, { method: 'PATCH', orgId, body: { answers, documentIds: list(fd, 'documentIds'), ...(requestedAmount !== undefined ? { requestedAmount } : {}) } });
   } catch (err) {
     return fail(err);
   }
