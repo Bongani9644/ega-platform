@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 (unreleased) — Programmes and impact
+
+### Added
+- Programme builder for corporates and funders: category, objectives, dates, places, support offered (from the intervention library), reporting indicators and frequency, EDIF rounds, and the opportunity the programme recruits through. Draft, running, completed and cancelled, with the life cycle enforced in the database.
+- Enrolment from successful applications only, within the places available; businesses are told. Participants complete or leave with a reason.
+- Development partners verified by EGA are assigned per business; a partner sees only its assigned businesses, on that programme only.
+- Milestones with progress per business; support delivered (sessions and hours by type of support); figures reported per period by the business, the owner or an assigned partner, each with its evidence quality; only the owner or EGA can mark a figure independently verified, against a document.
+- Funding applied for, approved and paid out, contract opportunities and awards, and certifications, counted separately.
+- Requests to participants to complete an EDIF round (no one is scored or removed by it); participants' completed EDIF scores on their record.
+- Impact report (EGA-EDIF section 9): outputs, outcomes with the evidence mix behind each figure, EDIF change between rounds on the same framework version, and funding and contracts facilitated; filter to documentary and verified evidence only; figures from fewer than three businesses are not shown; change is not attributed to the programme alone. Exports: PDF (print layout) and CSV for Excel.
+- EGA programme effectiveness reviews on the ten section 8 dimensions, each covering design, implementation, business experience, outputs and outcomes, with a summary and limitations; the owner is told when one is completed.
+- A demonstration programme in `db:seed-demo` with four sample businesses and fictional figures, labelled as demonstration data on screen and in exports.
+- Migration 0006; 15 more API tests (98 in total, both database setups); the browser walk-through now covers the builder, enrolment, reporting, support, the impact report and an EGA review (33 steps).
+- `db:load-edif-draft` loads the 40 draft EDIF questions written for expert review into an empty draft version, with the Word document for reviewers in `docs/edif/`.
+
+### Fixed
+- Calendar dates read from PostgreSQL 16 are kept as dates, so no time zone moves them to another day.
+
 ## 0.4.0 (unreleased) — EGA-EDIF
 
 ### Added

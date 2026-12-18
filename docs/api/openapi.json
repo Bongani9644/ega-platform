@@ -16,6 +16,1358 @@
         ]
       }
     },
+    "/v1/programme-reference": {
+      "get": {
+        "operationId": "ProgrammesController_reference",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reporting indicators, programme review dimensions (EGA-EDIF section 8) and the intervention library.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-partners": {
+      "get": {
+        "operationId": "ProgrammesController_partners",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Development partners EGA has verified, which a programme owner can assign.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes": {
+      "get": {
+        "operationId": "ProgrammesController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Programmes you run, take part in, support as a partner, or (EGA) all programmes.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      },
+      "post": {
+        "operationId": "ProgrammesController_create",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a programme as a draft.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}": {
+      "get": {
+        "operationId": "ProgrammesController_one",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A programme with its milestones, participants and partners. Partners see only the businesses assigned to them.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      },
+      "patch": {
+        "operationId": "ProgrammesController_update",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a programme or move it on: draft → active → completed, or cancel it.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/candidates": {
+      "get": {
+        "operationId": "ProgrammesController_candidates",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Successful applications to the linked opportunity that are not yet enrolled.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/participants": {
+      "post": {
+        "operationId": "ProgrammesController_enrol",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrolDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enrol a business from a successful application. The application's sharing agreement covers the programme.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-participants/{id}": {
+      "patch": {
+        "operationId": "ProgrammesController_updateParticipant",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeneficiaryUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a participant as completed or exited (with a reason), or return them to active.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      },
+      "get": {
+        "operationId": "ProgrammesController_participant",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One participant's record: milestones, support delivered, reported figures, results and EDIF scores.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/assignments": {
+      "post": {
+        "operationId": "ProgrammesController_assign",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign a verified development partner to a participant. The partner sees only the businesses assigned to it.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-assignments/{id}": {
+      "delete": {
+        "operationId": "ProgrammesController_unassign",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a partner from a participant. The partner stops seeing that business on this programme.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/milestones": {
+      "post": {
+        "operationId": "ProgrammesController_addMilestone",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-milestones/{id}": {
+      "patch": {
+        "operationId": "ProgrammesController_editMilestone",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestoneUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Programmes and impact"
+        ]
+      },
+      "delete": {
+        "operationId": "ProgrammesController_deleteMilestone",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-milestones/{id}/progress/{participantId}": {
+      "put": {
+        "operationId": "ProgrammesController_progress",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "participantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a participant's progress on a milestone (owner or assigned partner).",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-participants/{id}/deliveries": {
+      "post": {
+        "operationId": "ProgrammesController_addDelivery",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record support delivered to a participant (an output): owner or assigned partner.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-deliveries/{id}": {
+      "delete": {
+        "operationId": "ProgrammesController_deleteDelivery",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a support record your organisation entered.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-participants/{id}/indicators": {
+      "put": {
+        "operationId": "ProgrammesController_report",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndicatorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report an indicator value for a period. The business, owner or assigned partner may report; only the owner or EGA can mark it independently verified.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-indicator-reports/{id}/verify": {
+      "post": {
+        "operationId": "ProgrammesController_verify",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The programme owner marks a reported figure as independently verified against a document.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-participants/{id}/results": {
+      "post": {
+        "operationId": "ProgrammesController_addResult",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record funding or a contract facilitated, or a certification obtained. Approved and paid-out funding are separate records.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-results/{id}": {
+      "delete": {
+        "operationId": "ProgrammesController_deleteResult",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/edif-rounds": {
+      "post": {
+        "operationId": "ProgrammesController_requestRound",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask active participants to complete an EDIF round (baseline, progress, completion or follow-up). Sends a reminder; it does not score anyone.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/impact": {
+      "get": {
+        "operationId": "ProgrammesController_impact",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^(baseline|\\d{4}-(Q[1-4]|H[12]|M(0[1-9]|1[0-2])|FY))$",
+              "default": "baseline",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^(baseline|\\d{4}-(Q[1-4]|H[12]|M(0[1-9]|1[0-2])|FY))$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "evidence",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "documented"
+              ]
+            }
+          },
+          {
+            "name": "edifFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "baseline",
+              "type": "string",
+              "enum": [
+                "baseline",
+                "progress",
+                "completion",
+                "follow_up"
+              ]
+            }
+          },
+          {
+            "name": "edifTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "progress",
+              "type": "string",
+              "enum": [
+                "baseline",
+                "progress",
+                "completion",
+                "follow_up"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Impact report (EGA-EDIF section 9): outputs, outcomes, EDIF change and results, with the evidence behind each figure. Owner and EGA only.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/impact.csv": {
+      "get": {
+        "operationId": "ProgrammesController_impactCsv",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^(baseline|\\d{4}-(Q[1-4]|H[12]|M(0[1-9]|1[0-2])|FY))$",
+              "default": "baseline",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^(baseline|\\d{4}-(Q[1-4]|H[12]|M(0[1-9]|1[0-2])|FY))$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "evidence",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "documented"
+              ]
+            }
+          },
+          {
+            "name": "edifFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "baseline",
+              "type": "string",
+              "enum": [
+                "baseline",
+                "progress",
+                "completion",
+                "follow_up"
+              ]
+            }
+          },
+          {
+            "name": "edifTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "progress",
+              "type": "string",
+              "enum": [
+                "baseline",
+                "progress",
+                "completion",
+                "follow_up"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The impact report as CSV (opens in Excel).",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programmes/{id}/reviews": {
+      "get": {
+        "operationId": "ProgrammesController_reviews",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Programme effectiveness reviews. Owners see completed reviews; EGA sees all.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      },
+      "post": {
+        "operationId": "ProgrammesController_startReview",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "EGA starts an effectiveness review of a programme against the ten section 8 dimensions.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-reviews/{id}": {
+      "get": {
+        "operationId": "ProgrammesController_review",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-reviews/{id}/scores/{dimensionKey}": {
+      "put": {
+        "operationId": "ProgrammesController_scoreReview",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dimensionKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewScoreDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
+    "/v1/programme-reviews/{id}/complete": {
+      "post": {
+        "operationId": "ProgrammesController_completeReview",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCompleteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete a review once all ten dimensions are scored, with a summary and its limitations. The programme owner is notified.",
+        "tags": [
+          "Programmes and impact"
+        ]
+      }
+    },
     "/v1/config/countries": {
       "get": {
         "operationId": "ConfigController_countries",
@@ -3500,400 +4852,6 @@
       }
     },
     "schemas": {
-      "RegisterDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "smme",
-              "corporate",
-              "partner",
-              "funder"
-            ]
-          },
-          "legalName": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 200
-          },
-          "tradingName": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "legalStructure": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "registrationNumber": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "countryCode": {
-            "type": "string"
-          },
-          "regionCode": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 10
-          },
-          "industryCode": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40
-          },
-          "website": {
-            "type": "string",
-            "format": "uri",
-            "maxLength": 300
-          }
-        },
-        "required": [
-          "type",
-          "legalName",
-          "countryCode"
-        ]
-      },
-      "UpdateDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "programme",
-              "procurement",
-              "funding",
-              "support"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "minLength": 5,
-            "maxLength": 160
-          },
-          "summary": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 400
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 8000,
-            "default": ""
-          },
-          "benefits": {
-            "type": "array",
-            "maxItems": 15,
-            "items": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 300
-            },
-            "default": []
-          },
-          "regionCodes": {
-            "type": "array",
-            "maxItems": 20,
-            "items": {
-              "type": "string",
-              "maxLength": 10
-            },
-            "default": []
-          },
-          "industryCodes": {
-            "type": "array",
-            "maxItems": 20,
-            "items": {
-              "type": "string",
-              "maxLength": 40
-            },
-            "default": []
-          },
-          "minYearsTrading": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "maximum": 100,
-            "exclusiveMaximum": false,
-            "nullable": true,
-            "default": null
-          },
-          "minEmployees": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "nullable": true,
-            "default": null
-          },
-          "maxEmployees": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": false,
-            "nullable": true,
-            "default": null
-          },
-          "otherCriteria": {
-            "type": "string",
-            "maxLength": 2000,
-            "default": ""
-          },
-          "requiredDocuments": {
-            "type": "array",
-            "maxItems": 10,
-            "items": {
-              "type": "string",
-              "maxLength": 40
-            },
-            "default": []
-          },
-          "questions": {
-            "type": "array",
-            "maxItems": 15,
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string",
-                  "pattern": "^[a-z0-9_]{1,40}$"
-                },
-                "label": {
-                  "type": "string",
-                  "minLength": 3,
-                  "maxLength": 300
-                },
-                "help": {
-                  "type": "string",
-                  "maxLength": 300,
-                  "default": ""
-                },
-                "required": {
-                  "type": "boolean",
-                  "default": true
-                }
-              },
-              "required": [
-                "key",
-                "label"
-              ]
-            },
-            "default": []
-          },
-          "shareTiers": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "string",
-              "enum": [
-                "platform",
-                "shared",
-                "confidential"
-              ]
-            },
-            "default": [
-              "platform",
-              "shared"
-            ]
-          },
-          "places": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "nullable": true,
-            "default": null
-          },
-          "duration": {
-            "type": "string",
-            "maxLength": 120,
-            "default": ""
-          },
-          "costToApplicant": {
-            "type": "string",
-            "maxLength": 200,
-            "default": ""
-          },
-          "fundingNote": {
-            "type": "string",
-            "maxLength": 300,
-            "default": ""
-          },
-          "selectionProcess": {
-            "type": "string",
-            "maxLength": 3000,
-            "default": ""
-          },
-          "contactEmail": {
-            "type": "string",
-            "format": "email",
-            "nullable": true,
-            "default": null
-          },
-          "closesAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "InviteDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "roleKey": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 60
-          }
-        },
-        "required": [
-          "email",
-          "roleKey"
-        ]
-      },
-      "AcceptDto": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "minLength": 20,
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "token"
-        ]
-      },
-      "ChangeRoleDto": {
-        "type": "object",
-        "properties": {
-          "roleKey": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 60
-          }
-        },
-        "required": [
-          "roleKey"
-        ]
-      },
-      "GrantDto": {
-        "type": "object",
-        "properties": {
-          "recipientOrganisationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "tiers": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 3,
-            "items": {
-              "type": "string",
-              "enum": [
-                "platform",
-                "shared",
-                "confidential"
-              ]
-            }
-          },
-          "purpose": {
-            "type": "string",
-            "minLength": 5,
-            "maxLength": 300
-          },
-          "lawfulBasis": {
-            "type": "string",
-            "enum": [
-              "consent",
-              "contract",
-              "legitimate_interest"
-            ],
-            "default": "consent"
-          },
-          "sourceType": {
-            "type": "string",
-            "enum": [
-              "application",
-              "enrolment",
-              "engagement",
-              "direct"
-            ],
-            "default": "direct"
-          },
-          "sourceId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "recipientOrganisationId",
-          "tiers",
-          "purpose"
-        ]
-      },
-      "DecisionDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "under_review",
-              "shortlisted",
-              "successful",
-              "unsuccessful"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "status"
-        ]
-      },
-      "SaveSectionDto": {
-        "type": "object",
-        "properties": {
-          "fields": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "value": {},
-                "tier": {
-                  "type": "string",
-                  "enum": [
-                    "public",
-                    "platform",
-                    "shared",
-                    "confidential"
-                  ]
-                },
-                "evidenceDocumentId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "nullable": true
-                }
-              },
-              "required": [
-                "value"
-              ]
-            }
-          }
-        },
-        "required": [
-          "fields"
-        ]
-      },
       "CreateDto": {
         "type": "object",
         "properties": {
@@ -4079,6 +5037,752 @@
           "closesAt"
         ]
       },
+      "UpdateDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "programme",
+              "procurement",
+              "funding",
+              "support"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 160
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8000,
+            "default": ""
+          },
+          "benefits": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300
+            },
+            "default": []
+          },
+          "regionCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "default": []
+          },
+          "industryCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "default": []
+          },
+          "minYearsTrading": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false,
+            "nullable": true,
+            "default": null
+          },
+          "minEmployees": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "nullable": true,
+            "default": null
+          },
+          "maxEmployees": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "nullable": true,
+            "default": null
+          },
+          "otherCriteria": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "default": []
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,40}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300
+                },
+                "help": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "default": ""
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            },
+            "default": []
+          },
+          "shareTiers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "platform",
+                "shared",
+                "confidential"
+              ]
+            },
+            "default": [
+              "platform",
+              "shared"
+            ]
+          },
+          "places": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true,
+            "default": null
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 120,
+            "default": ""
+          },
+          "costToApplicant": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "fundingNote": {
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "selectionProcess": {
+            "type": "string",
+            "maxLength": 3000,
+            "default": ""
+          },
+          "contactEmail": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "default": null
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EnrolDto": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "applicationId"
+        ]
+      },
+      "BeneficiaryUpdateDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "exited"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "AssignDto": {
+        "type": "object",
+        "properties": {
+          "assessorOrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "assessorOrganisationId"
+        ]
+      },
+      "MilestoneDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "dueOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000,
+            "exclusiveMaximum": false,
+            "default": 0
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "MilestoneUpdateDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "dueOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000,
+            "exclusiveMaximum": false,
+            "default": 0
+          }
+        }
+      },
+      "ProgressDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "missed",
+              "not_applicable"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "DeliveryDto": {
+        "type": "object",
+        "properties": {
+          "interventionKey": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "deliveredOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 1000,
+            "exclusiveMaximum": false,
+            "default": 0
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "interventionKey",
+          "deliveredOn",
+          "description"
+        ]
+      },
+      "IndicatorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,12}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 600
+          },
+          "help": {
+            "type": "string",
+            "maxLength": 1500,
+            "default": ""
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 400
+            }
+          },
+          "evidenceGuidance": {
+            "type": "string",
+            "maxLength": 1500,
+            "default": ""
+          },
+          "evidenceFromLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false,
+            "nullable": true,
+            "default": null
+          },
+          "suggestedIntervention": {
+            "type": "string",
+            "maxLength": 60,
+            "nullable": true,
+            "default": null
+          }
+        },
+        "required": [
+          "code",
+          "question",
+          "options"
+        ]
+      },
+      "VerifyDto": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ResultDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "funding_applied",
+              "funding_approved",
+              "funding_disbursed",
+              "contract_opportunity",
+              "contract_awarded",
+              "certification_obtained"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 10000000000000,
+            "exclusiveMaximum": false,
+            "nullable": true
+          },
+          "occurredOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          },
+          "counterparty": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "evidenceQuality": {
+            "type": "string",
+            "enum": [
+              "self_reported",
+              "documented",
+              "independently_verified",
+              "estimated"
+            ],
+            "default": "self_reported"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "occurredOn",
+          "description"
+        ]
+      },
+      "RoundDto": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "progress",
+              "completion",
+              "follow_up"
+            ]
+          }
+        },
+        "required": [
+          "round"
+        ]
+      },
+      "ReviewScoreDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 5,
+            "exclusiveMaximum": false
+          },
+          "design": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "implementation": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "experience": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "outputs": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "outcomes": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          }
+        },
+        "required": [
+          "score"
+        ]
+      },
+      "ReviewCompleteDto": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 6000
+          },
+          "limitations": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "summary",
+          "limitations"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "smme",
+              "corporate",
+              "partner",
+              "funder"
+            ]
+          },
+          "legalName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "tradingName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "legalStructure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "registrationNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "regionCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "industryCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "type",
+          "legalName",
+          "countryCode"
+        ]
+      },
+      "InviteDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "roleKey": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "email",
+          "roleKey"
+        ]
+      },
+      "AcceptDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ChangeRoleDto": {
+        "type": "object",
+        "properties": {
+          "roleKey": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "roleKey"
+        ]
+      },
+      "GrantDto": {
+        "type": "object",
+        "properties": {
+          "recipientOrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tiers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "platform",
+                "shared",
+                "confidential"
+              ]
+            }
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          },
+          "lawfulBasis": {
+            "type": "string",
+            "enum": [
+              "consent",
+              "contract",
+              "legitimate_interest"
+            ],
+            "default": "consent"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "application",
+              "enrolment",
+              "engagement",
+              "direct"
+            ],
+            "default": "direct"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "recipientOrganisationId",
+          "tiers",
+          "purpose"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "under_review",
+              "shortlisted",
+              "successful",
+              "unsuccessful"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "SaveSectionDto": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "platform",
+                    "shared",
+                    "confidential"
+                  ]
+                },
+                "evidenceDocumentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "fields"
+        ]
+      },
       "DraftDto": {
         "type": "object",
         "properties": {
@@ -4222,58 +5926,6 @@
           }
         }
       },
-      "IndicatorDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9-]{1,12}$"
-          },
-          "question": {
-            "type": "string",
-            "minLength": 5,
-            "maxLength": 600
-          },
-          "help": {
-            "type": "string",
-            "maxLength": 1500,
-            "default": ""
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 400
-            }
-          },
-          "evidenceGuidance": {
-            "type": "string",
-            "maxLength": 1500,
-            "default": ""
-          },
-          "evidenceFromLevel": {
-            "type": "integer",
-            "minimum": 1,
-            "exclusiveMinimum": false,
-            "maximum": 5,
-            "exclusiveMaximum": false,
-            "nullable": true,
-            "default": null
-          },
-          "suggestedIntervention": {
-            "type": "string",
-            "maxLength": 60,
-            "nullable": true,
-            "default": null
-          }
-        },
-        "required": [
-          "code",
-          "question",
-          "options"
-        ]
-      },
       "IndicatorUpdateDto": {
         "type": "object",
         "properties": {
@@ -4398,18 +6050,6 @@
         },
         "required": [
           "level"
-        ]
-      },
-      "AssignDto": {
-        "type": "object",
-        "properties": {
-          "assessorOrganisationId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "assessorOrganisationId"
         ]
       },
       "CompleteDto": {

@@ -122,9 +122,13 @@ describe('verification by EGA', () => {
     await expect(seedDemo(h.db, 'production')).rejects.toThrow(/cannot be loaded/);
     await expect(seedDemo(h.db, 'staging')).rejects.toThrow(/cannot be loaded/);
     const r = await seedDemo(h.db, 'development');
-    expect(r.organisations).toBe(4);
+    expect(r.organisations).toBe(7);
     const { rows } = await h.db.query<{ n: number }>(`select count(*)::int as n from org.organisation where is_demo and legal_name not like 'Sample %'`);
     expect(rows[0].n).toBe(0);
     expect((await seedDemo(h.db, 'development')).organisations).toBe(0);
+    // the demonstration programme: one, labelled, with only demo businesses on it
+    const { rows: progs } = await h.db.query<{ title: string; real: number }>(
+      `select p.title, (select count(*) from prog.beneficiary b join org.organisation o on o.id = b.org_id where b.programme_id = p.id and not o.is_demo)::int as real from prog.programme p`);
+    expect(progs).toEqual([{ title: 'Sample Supplier Development Programme (demonstration)', real: 0 }]);
   });
 });

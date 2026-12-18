@@ -406,6 +406,105 @@ try {
   await shot(smme, '32-smme-independent-results-corrected');
   step('SMME asks for a correction; the assessor corrects it and the change is recorded');
 
+  // ------------------------------------------------------------------ programmes and impact
+  await corp.goto(`${corpBase}/programmes/new`);
+  await corp.fill('#pf-title', `Supplier development programme ${run}`);
+  await corp.fill('#pf-obj', 'Help manufacturers become ready to supply mining and industrial buyers.');
+  await corp.selectOption('#pf-opp', { label: `Supplier readiness programme ${run}` });
+  await corp.fill('#pf-start', '2027-01-15');
+  await corp.fill('#pf-end', '2027-12-15');
+  await corp.fill('#pf-places', '20');
+  await corp.check('input[name=interventionKeys][value=supplier_readiness]');
+  await corp.check('input[name=interventionKeys][value=mentorship]');
+  await shot(corp, '33-programme-builder');
+  await corp.click('button:has-text("Save and start the programme")');
+  await corp.waitForURL(/\/programmes\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  const progBase = corp.url();
+  await expectText(corp, 'Running');
+  await corp.goto(`${progBase}?tab=participants`);
+  await corp.locator('li', { hasText: `Sample Steelworks ${run}` }).locator('button:has-text("Enrol")').click();
+  // the enrolled business leaves the "Ready to enrol" list and appears in the participants table
+  await corp.locator('table a', { hasText: `Sample Steelworks ${run}` }).waitFor();
+  await corp.goto(`${progBase}?tab=milestones`);
+  await corp.fill('#nm-title', 'Registered on the buyer supplier portal');
+  await corp.fill('#nm-due', '2027-04-30');
+  await corp.click('button:has-text("Add milestone")');
+  await expectText(corp, 'Milestone added.');
+  await corp.goto(`${progBase}?tab=participants`);
+  await shot(corp, '34-programme-participants');
+  step('corporate builds a programme on its opportunity, starts it and enrols the successful applicant');
+
+  await smme.goto(`${smmeBase}/programmes`);
+  await smme.click(`a:has-text("Supplier development programme ${run}")`);
+  await smme.click('a:has-text("Your progress and reporting")');
+  await smme.waitForURL(/\/participants\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  const participantPath = new URL(smme.url()).pathname.split('/participants/')[1];
+  await smme.selectOption('#ri-k', 'revenue');
+  await smme.selectOption('#ri-p', 'baseline');
+  await smme.fill('#ri-v', '4 200 000');
+  await smme.click('button:has-text("Save figure")');
+  await expectText(smme, 'Figure saved.');
+  await shot(smme, '35-smme-programme-reporting');
+  step('the business sees the programme and reports its baseline');
+
+  await corp.goto(`${progBase}/participants/${participantPath}`);
+  await corp.selectOption('#dl-k', 'mentorship');
+  await corp.fill('#dl-h', '2');
+  await corp.fill('#dl-x', 'Mentoring on pricing and tender documents.');
+  await corp.click('button:has-text("Record support")');
+  await expectText(corp, 'Support recorded.');
+  await corp.locator('form[aria-label="Progress on Registered on the buyer supplier portal"] select[name=status]').selectOption('done');
+  await corp.locator('form[aria-label="Progress on Registered on the buyer supplier portal"] button:has-text("Save")').click();
+  await expectText(corp, 'Achieved');
+  await shot(corp, '36-programme-participant-record');
+  await corp.goto(`${progBase}/impact`);
+  await expectText(corp, 'No comparison yet');
+  step('owner records support and milestone progress; the impact report waits for a second period');
+
+  const demoCorp = await newPage();
+  await signIn(demoCorp, { email: 'corporate.manager@demo.ega.invalid', otp: true });
+  await demoCorp.goto(`${WEB}/app`);
+  await demoCorp.locator('a', { hasText: 'Sample Industrial Group' }).first().click().catch(() => {});
+  await demoCorp.waitForURL(/\/app\/w\/[0-9a-f-]{36}/, { waitUntil: 'commit' });
+  const demoCorpBase = demoCorp.url().match(/.*\/app\/w\/[0-9a-f-]{36}/)[0];
+  await demoCorp.goto(`${demoCorpBase}/programmes`);
+  await demoCorp.click('a:has-text("Sample Supplier Development Programme (demonstration)")');
+  await demoCorp.click('a:has-text("Impact report")');
+  await expectText(demoCorp, 'Outputs: what the programme delivered');
+  await expectText(demoCorp, '(+20.7%)');
+  await expectText(demoCorp, 'demonstration businesses');
+  await shot(demoCorp, '37-impact-report');
+  const csv = await Promise.all([demoCorp.waitForEvent('download'), demoCorp.click('a:has-text("Excel (CSV)")')]);
+  if (!(await csv[0].suggestedFilename()).endsWith('.csv')) throw new Error('impact export is not a CSV');
+  await demoCorp.selectOption('#ir-ev', 'documented');
+  await demoCorp.click('button:has-text("Update report")');
+  await expectText(demoCorp, 'with documentary evidence');
+  step('impact report on the demonstration programme: outputs, outcomes with evidence, results, CSV export, evidence filter');
+
+  await admin.goto(`${egaBase}/programmes`);
+  await admin.click('a:has-text("Sample Supplier Development Programme (demonstration)")');
+  await admin.waitForURL(/\/programmes\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  await admin.goto(`${admin.url()}?tab=reviews`);
+  await admin.click('button:has-text("Start or continue a review")');
+  await admin.waitForURL(/\/reviews\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  const forms = admin.locator('form[aria-label^="Score "]');
+  const n = await forms.count();
+  for (let i = 0; i < n; i++) {
+    const f = forms.nth(i);
+    await f.locator('select[name=score]').selectOption(i === 8 ? '2' : '4');
+    await f.locator('textarea[name=design]').fill('Sample review note.');
+    await f.locator('button:has-text("Save")').click();
+    await admin.locator('article').nth(i).locator('.badge-green').waitFor();
+  }
+  await admin.fill('#rv-s', 'Sample finding: clear objectives and regular support; outcomes are almost all self-reported.');
+  await admin.fill('#rv-l', 'Demonstration data only; no documents were checked.');
+  await shot(admin, '38-ega-programme-review');
+  await admin.click('button:has-text("Complete and share with the programme owner")');
+  await expectText(admin, 'Overall 3.80 of 5');
+  await demoCorp.goto(`${demoCorpBase}/notifications`);
+  await expectText(demoCorp, 'EGA completed a review');
+  step('EGA reviews programme effectiveness on the ten section 8 dimensions; the owner is told');
+
   // ------------------------------------------------------------------ switching workspaces
   await smme.goto(`${WEB}/app/new-organisation`);
   await smme.check('input[value=partner]');

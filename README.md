@@ -12,16 +12,17 @@ The full design is in the **Technical Architecture and Implementation Plan** (v0
 | 2 | **Business Passport and documents** | **Built and tested** |
 | 2 | **Opportunities, applications and notifications** (email waits in an outbox until a provider is chosen) | **Built and tested** |
 | 3 | **EGA-EDIF**: framework editor with sign-off, self and independent assessments, scoring, corrections, development plans | **Built and tested**; version 1.0 waits for EGA's questions |
+| 3 | **Programmes and impact**: programme builder, enrolment from successful applications, partner assignments, milestones, support delivered, reported figures with evidence quality, funding and contracts, impact report with exports, EGA effectiveness reviews (EDIF sections 8 and 9) | **Built and tested** |
 | 2 (cont.) | Full public website (About, Connect, Advisory, Research, Media, Events) | Waiting for EGA's content |
-| 3 | Programmes, EDIF assessments, development plans, partners, funders | Not started |
-| 4 | Reporting, impact, research and media, hardening | Not started |
+| 3 (cont.) | Supplier search screen, partner and funder tools beyond programmes | Not started |
+| 4 | Research and media studios, hardening, deployment | Not started |
 
 ## What is here
 
 ```
 apps/api            NestJS API (modular monolith, ADR-01)
 apps/web            Next.js web app: public home and opportunities, sign-in, workspaces, Business Passport, documents, sharing,
-                    opportunities and applications, notifications, EGA verification
+                    opportunities and applications, notifications, EGA verification, EDIF, programmes and impact reports
 packages/db         SQL migrations: the schema, row-level security and reference data
 infra/              Local development services (PostgreSQL, Keycloak, Mailpit) and the dev Keycloak realm
 docs/               ADRs, runbooks, security notes, data dictionary, OpenAPI contract

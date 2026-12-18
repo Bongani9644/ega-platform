@@ -183,3 +183,76 @@ Object.assign(ACTION_LABEL, {
   'edif.indicator_removed': 'EDIF question removed',
   'edif.framework_updated': 'EDIF version settings changed',
 });
+
+export const PROGRAMME_CATEGORY: Record<string, string> = {
+  supplier_development: 'Supplier development',
+  enterprise_development: 'Enterprise development',
+  incubation: 'Incubation',
+  acceleration: 'Acceleration',
+  funding: 'Funding programme',
+};
+export const PROGRAMME_STATUS: Record<string, { label: string; tone: string }> = {
+  draft: { label: 'Draft', tone: 'badge' },
+  active: { label: 'Running', tone: 'badge badge-green' },
+  completed: { label: 'Completed', tone: 'badge' },
+  cancelled: { label: 'Cancelled', tone: 'badge badge-red' },
+};
+export const PARTICIPANT_STATUS: Record<string, { label: string; tone: string }> = {
+  active: { label: 'Active', tone: 'badge badge-green' },
+  completed: { label: 'Completed', tone: 'badge' },
+  exited: { label: 'Left the programme', tone: 'badge badge-yellow' },
+};
+export const MILESTONE_STATUS: Record<string, { label: string; tone: string }> = {
+  pending: { label: 'Not yet', tone: 'badge' },
+  done: { label: 'Achieved', tone: 'badge badge-green' },
+  missed: { label: 'Missed', tone: 'badge badge-red' },
+  not_applicable: { label: 'Does not apply', tone: 'badge' },
+};
+export const FREQUENCY_LABEL: Record<string, string> = { monthly: 'Monthly', quarterly: 'Quarterly', biannual: 'Twice a year', annual: 'Yearly' };
+export const RESULT_KIND: Record<string, string> = {
+  funding_applied: 'Funding applied for',
+  funding_approved: 'Funding approved',
+  funding_disbursed: 'Funding paid out',
+  contract_opportunity: 'Contract opportunity shared',
+  contract_awarded: 'Contract awarded',
+  certification_obtained: 'Certification obtained',
+};
+
+export function periodLabel(p: string) {
+  if (p === 'baseline') return 'Baseline';
+  const m = /^(\d{4})-(Q[1-4]|H[12]|M(\d{2})|FY)$/.exec(p);
+  if (!m) return p;
+  if (m[2] === 'FY') return `${m[1]} full year`;
+  if (m[2].startsWith('Q')) return `${m[2]} ${m[1]}`;
+  if (m[2].startsWith('H')) return `${m[2] === 'H1' ? 'First' : 'Second'} half ${m[1]}`;
+  return new Date(Number(m[1]), Number(m[3]) - 1, 1).toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' });
+}
+
+export function formatValue(unit: string, v: number | null | undefined) {
+  if (v === null || v === undefined) return '—';
+  if (unit === 'money') return `R ${Math.round(v).toLocaleString('en-ZA')}`;
+  return Math.round(v * 100) / 100 === Math.round(v) ? Math.round(v).toLocaleString('en-ZA') : v.toLocaleString('en-ZA');
+}
+
+Object.assign(ACTION_LABEL, {
+  'programme.created': 'Programme created',
+  'programme.updated': 'Programme changed',
+  'programme.active': 'Programme started',
+  'programme.completed': 'Programme completed',
+  'programme.cancelled': 'Programme cancelled',
+  'programme.participant_enrolled': 'Business enrolled on a programme',
+  'programme.participant_completed': 'Participant completed the programme',
+  'programme.participant_exited': 'Participant left the programme',
+  'programme.participant_active': 'Participant returned to active',
+  'programme.partner_assigned': 'Partner assigned to a participant',
+  'programme.partner_removed': 'Partner removed from a participant',
+  'programme.support_recorded': 'Support recorded',
+  'programme.support_removed': 'Support record removed',
+  'programme.indicator_reported': 'Figure reported',
+  'programme.indicator_verified': 'Figure verified',
+  'programme.result_recorded': 'Result recorded',
+  'programme.result_removed': 'Result removed',
+  'programme.edif_round_requested': 'EDIF round requested',
+  'programme.review_started': 'Programme review started',
+  'programme.review_completed': 'Programme review completed',
+});

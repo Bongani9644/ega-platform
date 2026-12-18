@@ -245,3 +245,101 @@ export interface PlanItem {
   status: 'proposed' | 'not_started' | 'in_progress' | 'done' | 'dropped'; progressNote: string; outcomeEvidence: EvidenceQuality | null; updatedAt: string;
 }
 export interface Plan { id: string; organisationId: string; assessmentId: string | null; title: string; status: string; createdAt: string; updatedAt: string; items: PlanItem[] }
+
+// ---------------------------------------------------------------- programmes
+
+export type ProgrammeRole = 'owner' | 'beneficiary' | 'partner' | 'ega';
+
+export interface ProgrammeSummary {
+  id: string;
+  title: string;
+  category: string;
+  objectives: string;
+  startsOn: string | null;
+  endsOn: string | null;
+  places: number | null;
+  supportValue: string;
+  interventionKeys: string[];
+  indicatorKeys: string[];
+  reportingFrequency: string;
+  edifRounds: string[];
+  opportunity: { id: string; title: string | null } | null;
+  status: 'draft' | 'active' | 'completed' | 'cancelled';
+  owner: { id: string; name: string };
+  beneficiaries: { active: number; completed: number; exited: number };
+  yourRole: ProgrammeRole;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProgrammeParticipant {
+  id: string;
+  organisation: { id: string; name: string; isDemo: boolean };
+  status: 'active' | 'completed' | 'exited';
+  joinedAt: string;
+  endedAt: string | null;
+  endReason: string | null;
+  applicationId: string | null;
+  partners: { assignmentId: string; id: string; name: string; role: string }[];
+  milestonesDone: number;
+  sessions: number;
+  hours: number;
+}
+
+export interface ProgrammeDetail extends ProgrammeSummary {
+  milestones: { id: string; title: string; description: string; dueOn: string | null; position: number; done: number }[];
+  participants: ProgrammeParticipant[];
+  partners: { id: string; name: string; assigned: number }[];
+}
+
+export interface ProgrammeReference {
+  indicators: { key: string; name: string; unit: string; description: string }[];
+  reviewDimensions: { key: string; name: string; guidance: string }[];
+  interventions: { key: string; name: string }[];
+}
+
+export interface ParticipantRecord {
+  id: string;
+  programme: { id: string; title: string; status: string; owner: { id: string; name: string }; indicatorKeys: string[]; interventionKeys: string[]; edifRounds: string[]; reportingFrequency: string };
+  organisation: { id: string; name: string; isDemo: boolean };
+  status: string;
+  partners: { assignmentId: string; id: string; name: string; role: string }[];
+  milestones: { id: string; title: string; dueOn: string | null; status: string; note: string; updatedAt: string | null; updatedBy: string | null }[];
+  deliveries: { id: string; interventionKey: string; interventionName: string; deliveredOn: string; hours: number; description: string; deliveredBy: string; yours: boolean }[];
+  indicators: { id: string; indicatorKey: string; period: string; value: number; evidenceQuality: string; documentId: string | null; note: string; reportedBy: string; verifiedBy: string | null; reportedAt: string }[];
+  results: { id: string; kind: string; label: string; amount: number | null; occurredOn: string; description: string; counterparty: string; evidenceQuality: string; documentId: string | null; recordedBy: string; verifiedBy: string | null; yours: boolean }[];
+  edif: { assessmentId: string; kind: string; round: string; overallScore: number | null; completedAt: string; frameworkVersion: string }[];
+  can: { manage: boolean; record: boolean; report: boolean; verify: boolean };
+}
+
+export type EvidenceMix = Record<'independently_verified' | 'documented' | 'self_reported' | 'estimated', number>;
+
+export interface ImpactReport {
+  programme: ProgrammeSummary;
+  generatedAt: string;
+  query: { from: string; to: string | null; evidence: 'all' | 'documented'; edifFrom: string; edifTo: string };
+  periods: string[];
+  containsDemoData: boolean;
+  outputs: {
+    enrolled: number; active: number; completed: number; exited: number; sessions: number; supportHours: number; mentorshipHours: number;
+    milestones: { done: number; total: number };
+    byIntervention: { key: string; name: string; sessions: number; businesses: number; hours: number }[];
+  };
+  outcomes: ({ key: string; name: string; unit: string; shown: false; businesses: number; reportedBy: number } | { key: string; name: string; unit: string; shown: true; businesses: number; from: number; to: number; change: number; changePercent: number | null; evidence: EvidenceMix })[];
+  edif: { from: string; to: string; dimensions: { name: string; businesses: number; from: number; to: number; frameworkVersion: string }[] };
+  results: Record<'fundingAppliedFor' | 'fundingApproved' | 'fundingPaidOut' | 'contractOpportunities' | 'contractsAwarded' | 'certifications', { count: number; businesses: number; amount: number | null; evidence: EvidenceMix }>;
+  evidenceMix: EvidenceMix;
+  notes: string[];
+}
+
+export interface ProgrammeReview {
+  id: string;
+  programme: { id: string; title: string };
+  status: 'in_progress' | 'completed';
+  summary: string;
+  limitations: string;
+  overallScore: number | null;
+  completedAt: string | null;
+  reviewer: string;
+  dimensions: { key: string; name: string; guidance: string; score: number | null; design: string; implementation: string; experience: string; outputs: string; outcomes: string }[];
+}

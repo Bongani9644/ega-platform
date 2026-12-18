@@ -37,11 +37,19 @@
 * An independent assessor sees the business's whole Passport only after the business agreed when requesting, while assessing and for 30 days after completion.
 * The database enforces who may answer, assign, complete and cancel, and that published framework versions never change.
 
+## Programmes and impact
+* A programme owner sees its participants; each business sees only its own place on a programme; a development partner sees only the businesses assigned to it, and only on that programme; EGA sees all. Removing an assignment ends the partner's access at once. Enforced by row-level security (`prog.can_see_beneficiary`).
+* Businesses join only from a successful application to the programme's linked opportunity, so the application's consent grant already covers what the owner sees.
+* Only the programme owner or EGA can mark a figure or result as independently verified, and only against a document of that business (enforced by trigger); the verifier is recorded.
+* EDIF data reaches programme owners and partners as completed overall scores and dimension averages, never answers or notes.
+* Impact reports are for the owner and EGA only. A figure is shown only when at least three businesses reported both periods (enforced in the database functions `prog.indicator_change` and `prog.edif_change`). CSV exports neutralise spreadsheet formulas.
+* Programme effectiveness reviews are written by EGA only; owners see them once completed and cannot change them.
+
 ## Web app
 Tokens stay on the server (ADR-13). Pages send security headers (no framing, nosniff, strict referrer policy). Sign-out is a POST that also ends the identity provider session.
 
 ## Tested
-`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`; and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
+`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`, `edif.spec.ts`, `programmes.spec.ts` (partner and business isolation, verification rights, suppression of small groups); and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
 
 ## Not yet in place
 Rate limiting, data subject request workflows, field encryption for confidential-tier data and the security headers on the web app arrive with the modules that need them (plan Sections 12 and 16).

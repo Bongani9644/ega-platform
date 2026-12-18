@@ -12,6 +12,7 @@
     "lint": "tsc -p tsconfig.json --noEmit",
     "db:migrate": "node -r @swc-node/register src/database/cli.ts migrate",
     "db:bootstrap": "node -r @swc-node/register src/database/cli.ts bootstrap",
+    "db:load-edif-draft": "node -r @swc-node/register src/database/cli.ts load-edif-draft",
     "db:seed-demo": "node -r @swc-node/register src/database/cli.ts seed-demo",
     "openapi": "node -r @swc-node/register src/openapi-export.ts"
   },

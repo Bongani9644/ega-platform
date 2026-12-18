@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
 
 export interface QueryResult<T> {
   rows: T[];
@@ -23,7 +23,10 @@ export const DATABASE = Symbol('DATABASE');
 
 /** Production and development: node-postgres connection pool. */
 export function createPgDatabase(connectionString: string): Database {
-  const pool = new Pool({ connectionString, max: 10 });
+  // Calendar dates (DATE) stay as YYYY-MM-DD text, so no time zone can move them to another day.
+  const dateAsText = (oid: number, format?: 'text' | 'binary') =>
+    oid === types.builtins.DATE ? (v: string) => v : (types.getTypeParser as (o: number, f?: 'text' | 'binary') => (v: string) => unknown)(oid, format);
+  const pool = new Pool({ connectionString, max: 10, types: { getTypeParser: dateAsText } as never });
   return {
     async query(sql, params) {
       const r = await pool.query(sql, params as unknown[]);

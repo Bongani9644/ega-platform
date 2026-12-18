@@ -22,6 +22,7 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/documents`, label: 'Documents' },
       { href: `${base}/opportunities`, label: 'Opportunities' },
       { href: `${base}/applications`, label: 'Applications' },
+      { href: `${base}/programmes`, label: 'Programmes' },
       { href: `${base}/sharing`, label: 'Sharing and access' },
       ...common,
     ];
@@ -31,12 +32,14 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/verification`, label: 'Verification queue' },
       { href: `${base}/assessments`, label: 'Assessments' },
       { href: `${base}/edif-framework`, label: 'EDIF framework' },
+      { href: `${base}/programmes`, label: 'Programmes' },
       { href: `${base}/organisations`, label: 'Organisations' },
       ...common,
     ];
   return [
     { href: base, label: 'Dashboard', exact: true },
     { href: `${base}/opportunities`, label: 'Opportunities' },
+    { href: `${base}/programmes`, label: 'Programmes' },
     ...(type === 'partner' ? [{ href: `${base}/assessments`, label: 'Assessments' }] : []),
     { href: `${base}/shared`, label: 'Shared with us' },
     ...common,

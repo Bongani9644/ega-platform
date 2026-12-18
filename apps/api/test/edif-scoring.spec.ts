@@ -34,3 +34,30 @@ describe('EDIF scoring', () => {
     expect(bandLevel(5)).toBe(5);
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, beforeAll } from 'vitest';
+import { loadEdifDraft } from '../src/database/setup';
+import { createHarness, type Harness } from './helpers';
+
+describe('draft EDIF question set', () => {
+  let h: Harness;
+  const file = JSON.parse(readFileSync(resolve(__dirname, '../../../packages/db/seed/edif-1.0-draft-indicators.json'), 'utf8'));
+  beforeAll(async () => {
+    h = await createHarness();
+  });
+  afterAll(() => h?.close());
+
+  it('loads 40 questions into the 1.0 draft, five per dimension, and never twice', async () => {
+    const r = await loadEdifDraft(h.db, file);
+    expect(r).toEqual({ version: '1.0', loaded: 40 });
+    const { rows } = await h.db.query<{ key: string; n: number }>(
+      `select d.key, count(i.id)::int as n from edif.dimension d left join edif.indicator i on i.dimension_id = d.id group by d.key`,
+    );
+    expect(rows.every((x) => x.n === 5)).toBe(true);
+    await expect(loadEdifDraft(h.db, file)).rejects.toThrow(/already has questions/);
+    const { rows: fw } = await h.db.query<{ status: string }>('select status from edif.framework');
+    expect(fw[0].status).toBe('draft'); // still needs review and sign-off
+  });
+});

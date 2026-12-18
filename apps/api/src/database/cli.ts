@@ -1,5 +1,7 @@
 import { createPgDatabase, migrate } from './database';
-import { bootstrap, seedDemo } from './setup';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { bootstrap, loadEdifDraft, seedDemo } from './setup';
 
 /**
  * Command line for database tasks:
@@ -7,6 +9,7 @@ import { bootstrap, seedDemo } from './setup';
  *   bootstrap --admin-email you@example.org   create the EGA organisation and invite the first super administrator
  *            [--legal-name "..."] [--country ZA]
  *   seed-demo                                 load clearly labelled demonstration data (development only)
+ *   load-edif-draft [--file path]             load draft EDIF questions into the current draft version, for expert review
  */
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -43,8 +46,14 @@ async function main() {
         console.log(`Demo data loaded: ${r.organisations} new organisations, ${r.users} demo users (all marked is_demo).`);
         break;
       }
+      case 'load-edif-draft': {
+        const file = resolve(arg('file') ?? resolve(__dirname, '../../../../packages/db/seed/edif-1.0-draft-indicators.json'));
+        const r = await loadEdifDraft(db, JSON.parse(readFileSync(file, 'utf8')));
+        console.log(`Loaded ${r.loaded} draft questions into EDIF version ${r.version}. Review them in the framework editor; publishing needs two-person sign-off.`);
+        break;
+      }
       default:
-        throw new Error('Commands: migrate | bootstrap --admin-email <email> | seed-demo');
+        throw new Error('Commands: migrate | bootstrap --admin-email <email> | seed-demo | load-edif-draft');
     }
   } finally {
     await db.close();

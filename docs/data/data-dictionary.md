@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0005)
+# Data dictionary (migrations 0001–0006)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -37,3 +37,12 @@
 | `edif.dimension_score` | Score per dimension, calculated score, confidence, rationale | Adjusted scores need a rationale |
 | `edif.score_change`, `edif.correction_request` | Corrections asked for by the business and every score change after completion | Written answers required |
 | `edif.plan`, `edif.plan_item` | Development plans and their actions | Business, its assessor and EGA |
+| `prog.indicator` | Reporting indicators a programme can ask for (revenue, people employed, customers, contracts, certifications, digital systems) | Reference data |
+| `prog.programme` | A programme run by a corporate or funder: category, objectives, dates, places, support, indicators, reporting frequency, EDIF rounds, linked opportunity | Draft → active → completed, or cancelled (trigger); closed programmes cannot change; one programme per opportunity |
+| `prog.beneficiary` | A business on a programme, from a successful application | One place per business per programme; leaving or completing needs a reason |
+| `prog.partner_assignment` | A verified development partner assigned to one business on one programme | Gives the partner access to that business on that programme only |
+| `prog.milestone`, `prog.milestone_progress` | Programme milestones and each business's progress | Progress by the owner or an assigned partner |
+| `prog.delivery` | Support delivered (outputs): type from the intervention library, date, hours, who delivered it | Owner or assigned partner; only the recorder can remove it |
+| `prog.indicator_report` | A business's figure for an indicator and period, with evidence quality and document | One per business, indicator and period; only the owner or EGA can mark it independently verified, with a document |
+| `prog.result` | Funding applied for, approved and paid out; contract opportunities and awards; certifications | Approved and paid-out funding are separate records; same verification rule |
+| `prog.review_dimension`, `prog.review`, `prog.review_score` | EGA's programme effectiveness reviews on the ten EGA-EDIF section 8 dimensions | EGA writes; owners read completed reviews |

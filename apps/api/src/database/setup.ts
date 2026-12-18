@@ -93,7 +93,76 @@ const DEMO_ORGS = [
   { type: 'corporate', legalName: 'Sample Industrial Group Ltd', trading: 'Sample Industrial Group', reg: '1990/000002/06', region: 'GP', industry: 'mining', user: 1, role: 'corporate.programme_manager', discoverable: false },
   { type: 'partner', legalName: 'Sample Advisory Co. (Pty) Ltd', trading: 'Sample Advisory Co.', reg: '2015/000003/07', region: 'KZN', industry: 'prof', user: 2, role: 'partner.practitioner', discoverable: false },
   { type: 'funder', legalName: 'Sample Growth Finance (Pty) Ltd', trading: 'Sample Growth Finance', reg: '2012/000004/07', region: 'WC', industry: 'finance', user: 3, role: 'funder.officer', discoverable: false },
+  // Further sample businesses for the demonstration programme. No one signs in to them.
+  { type: 'smme', legalName: 'Sample Electrical Services (Pty) Ltd', trading: 'Sample Electrical', reg: '2018/000005/07', region: 'GP', industry: 'construction', user: null, role: null, discoverable: false },
+  { type: 'smme', legalName: 'Sample Logistics (Pty) Ltd', trading: 'Sample Logistics', reg: '2017/000006/07', region: 'NW', industry: 'transport', user: null, role: null, discoverable: false },
+  { type: 'smme', legalName: 'Sample Packaging (Pty) Ltd', trading: 'Sample Packaging', reg: '2020/000007/07', region: 'GP', industry: 'mfg', user: null, role: null, discoverable: false },
 ] as const;
+
+/**
+ * A demonstration programme run by the sample corporate, with four sample businesses, so the
+ * programme screens and impact report can be explored. Every figure is fictional and every
+ * organisation is marked as demonstration data, which the screens and exports say.
+ */
+async function seedDemoProgramme(tx: Queryable, orgIds: Record<string, string>, managerId: string, partnerUserId: string) {
+  const owner = orgIds['Sample Industrial Group Ltd'];
+  const title = 'Sample Supplier Development Programme (demonstration)';
+  const { rows: existing } = await tx.query('select 1 from prog.programme where org_id = $1 and title = $2', [owner, title]);
+  if (existing.length) return;
+  const y = new Date().getFullYear();
+  const { rows: [p] } = await tx.query<{ id: string }>(
+    `insert into prog.programme (org_id, title, category, objectives, starts_on, ends_on, places, support_value, intervention_keys, indicator_keys, reporting_frequency, status, created_by)
+     values ($1, $2, 'supplier_development', $3, $4, $5, 10, 'Advisory support and buyer introductions (sample)', $6, $7, 'quarterly', 'active', $8) returning id`,
+    [owner, title, 'Fictional programme for exploring the platform: help small manufacturers and service businesses become ready to supply industrial buyers.',
+      `${y}-02-01`, `${y + 1}-01-31`, ['supplier_readiness', 'financial_management', 'mentorship', 'certification'], ['revenue', 'jobs', 'customers'], managerId],
+  );
+  const partner = orgIds['Sample Advisory Co. (Pty) Ltd'];
+  const businesses = ['Sample Fabrication (Pty) Ltd', 'Sample Electrical Services (Pty) Ltd', 'Sample Logistics (Pty) Ltd', 'Sample Packaging (Pty) Ltd'];
+  const { rows: ms } = await tx.query<{ id: string }>(
+    `insert into prog.milestone (programme_id, title, due_on, position) values ($1, 'Supplier registration complete', $2, 1), ($1, 'Monthly management accounts in place', $3, 2) returning id`,
+    [p.id, `${y}-05-31`, `${y}-09-30`],
+  );
+  // revenue (R), jobs, customers at baseline, Q2 and Q4 for each business; fictional.
+  const figures = [
+    [[820000, 950000, 1080000], [12, 13, 15], [6, 7, 9]],
+    [[540000, 600000, 690000], [8, 8, 9], [11, 12, 14]],
+    [[1250000, 1210000, 1300000], [21, 20, 22], [4, 4, 5]],
+    [[310000, 380000, 455000], [5, 6, 7], [9, 12, 15]],
+  ];
+  const periods = ['baseline', `${y}-Q2`, `${y}-Q4`];
+  for (const [i, name] of businesses.entries()) {
+    const { rows: [b] } = await tx.query<{ id: string }>('insert into prog.beneficiary (programme_id, org_id, joined_at) values ($1, $2, $3) returning id', [p.id, orgIds[name], `${y}-02-01`]);
+    if (i < 2) await tx.query('insert into prog.partner_assignment (programme_id, partner_org_id, beneficiary_id, role) values ($1, $2, $3, $4)', [p.id, partner, b.id, 'Mentor']);
+    for (const [k, key] of ['revenue', 'jobs', 'customers'].entries()) {
+      for (const [j, period] of periods.entries()) {
+        await tx.query(
+          `insert into prog.indicator_report (programme_id, beneficiary_id, indicator_key, period, value, evidence_quality, note, reported_by, reported_by_org)
+           values ($1, $2, $3, $4, $5, $6, 'Sample figure', $7, $8)`,
+          [p.id, b.id, key, period, figures[i][k][j], j === 0 && i === 3 ? 'estimated' : 'self_reported', managerId, orgIds[name]],
+        );
+      }
+    }
+    await tx.query(
+      `insert into prog.delivery (programme_id, beneficiary_id, intervention_key, delivered_on, hours, description, delivered_by_org, recorded_by)
+       values ($1, $2, 'supplier_readiness', $3, 3, 'Sample session: supplier registration documents', $4, $5),
+              ($1, $2, $6, $7, 2, 'Sample session: monthly follow-up', $8, $9)`,
+      [p.id, b.id, `${y}-03-10`, owner, managerId, i < 2 ? 'mentorship' : 'financial_management', `${y}-06-15`, i < 2 ? partner : owner, i < 2 ? partnerUserId : managerId],
+    );
+    await tx.query(
+      `insert into prog.milestone_progress (milestone_id, beneficiary_id, status, note, updated_by, updated_by_org) values ($1, $2, 'done', 'Sample progress', $3, $4)`,
+      [ms[0].id, b.id, managerId, owner],
+    );
+    if (i === 0) {
+      await tx.query(
+        `insert into prog.result (programme_id, beneficiary_id, kind, amount, occurred_on, description, counterparty, evidence_quality, recorded_by, recorded_by_org) values
+           ($1, $2, 'contract_awarded', 240000, $3, 'Sample purchase order for steel brackets', 'Sample Industrial Group', 'self_reported', $4, $5),
+           ($1, $2, 'funding_approved', 300000, $6, 'Sample working capital facility approved', 'Sample Growth Finance', 'self_reported', $4, $5),
+           ($1, $2, 'funding_disbursed', 150000, $7, 'Sample first tranche paid', 'Sample Growth Finance', 'self_reported', $4, $5)`,
+        [p.id, b.id, `${y}-07-01`, managerId, owner, `${y}-08-01`, `${y}-09-01`],
+      );
+    }
+  }
+}
 
 export async function seedDemo(db: Database, nodeEnv: string): Promise<{ organisations: number; users: number }> {
   if (nodeEnv === 'production' || nodeEnv === 'staging') {
@@ -111,6 +180,7 @@ export async function seedDemo(db: Database, nodeEnv: string): Promise<{ organis
       userIds.push(rows[0].id);
     }
     let organisations = 0;
+    const orgIds: Record<string, string> = {};
     for (const o of DEMO_ORGS) {
       const { rows: existing } = await tx.query<{ id: string }>(`select id from org.organisation where legal_name = $1 and is_demo`, [o.legalName]);
       let orgId = existing[0]?.id;
@@ -123,12 +193,15 @@ export async function seedDemo(db: Database, nodeEnv: string): Promise<{ organis
         orgId = rows[0].id;
         organisations++;
       }
+      orgIds[o.legalName] = orgId;
+      if (o.user === null) continue;
       await tx.query(
         `insert into org.membership (org_id, user_id, role_id) select $1, $2, id from iam.role where key = $3 and org_id is null
          on conflict (org_id, user_id) do nothing`,
         [orgId, userIds[o.user], o.role],
       );
     }
+    await seedDemoProgramme(tx, orgIds, userIds[1], userIds[2]);
     const { rows: ega } = await tx.query<{ id: string }>(`select id from org.organisation where type = 'ega'`);
     if (ega.length) {
       await tx.query(
@@ -138,5 +211,41 @@ export async function seedDemo(db: Database, nodeEnv: string): Promise<{ organis
       );
     }
     return { organisations, users: userIds.length };
+  });
+}
+
+export interface EdifDraftFile {
+  dimensions: Record<string, { code: string; question: string; help: string; options: string[]; evidence: string; evidenceFrom: number | null; intervention: string | null }[]>;
+}
+
+/**
+ * Loads a set of draft EDIF questions into the current draft framework version, for EGA's
+ * expert review in the framework editor. Refuses if there is no draft or the draft already has
+ * questions, so it never overwrites EGA's own work. Publishing still needs two-person sign-off.
+ */
+export async function loadEdifDraft(db: Database, file: EdifDraftFile): Promise<{ version: string; loaded: number }> {
+  return db.transaction(async (tx) => {
+    const { rows: fw } = await tx.query<{ id: string; version: string }>(`select id, version from edif.framework where status = 'draft' limit 1`);
+    if (!fw.length) throw new Error('There is no draft EDIF version to load questions into. Start a new version in the framework editor first.');
+    const { rows: existing } = await tx.query<{ n: number }>(
+      'select count(*)::int as n from edif.indicator i join edif.dimension d on d.id = i.dimension_id where d.framework_id = $1',
+      [fw[0].id],
+    );
+    if (existing[0].n > 0) throw new Error(`Draft version ${fw[0].version} already has questions; nothing was changed.`);
+    let loaded = 0;
+    for (const [key, questions] of Object.entries(file.dimensions)) {
+      const { rows: d } = await tx.query<{ id: string }>('select id from edif.dimension where framework_id = $1 and key = $2', [fw[0].id, key]);
+      if (!d.length) throw new Error(`Dimension "${key}" is not in draft version ${fw[0].version}.`);
+      for (const [i, q] of questions.entries()) {
+        if (q.options.length !== 5) throw new Error(`${q.code} needs five answer descriptions.`);
+        await tx.query(
+          `insert into edif.indicator (dimension_id, code, position, question, help, options, evidence_guidance, evidence_from_level, suggested_intervention)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          [d[0].id, q.code, i + 1, q.question, q.help ?? '', q.options, q.evidence ?? '', q.evidenceFrom ?? null, q.intervention ?? null],
+        );
+        loaded++;
+      }
+    }
+    return { version: fw[0].version, loaded };
   });
 }
