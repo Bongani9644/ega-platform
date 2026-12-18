@@ -22,6 +22,7 @@ import { EdifAssessmentsController } from './edif/assessments.controller';
 import { EdifFrameworkController } from './edif/framework.controller';
 import { JobsService } from './opportunities/jobs.service';
 import { OpportunitiesController } from './opportunities/opportunities.controller';
+import { SuppliersController } from './suppliers/suppliers.controller';
 import { ProgrammesController } from './programmes/programmes.controller';
 import { PassportController } from './passport/passport.controller';
 import { PassportService } from './passport/passport.service';
@@ -65,6 +66,7 @@ export class AppModule {
       controllers: [
         HealthController,
         ProgrammesController,
+        SuppliersController,
         ConfigController,
         MeController,
         OrganisationsController,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (unreleased) — Supplier search
+
+### Added
+- Supplier search for verified corporates, partners and funders: businesses that chose to be listed, searched by text, location, industry, size, years trading, certification, B-BBEE level (South Africa only) and EDIF band. Only answers each business made public or visible to platform members are searched or shown; financial, ownership, contact and compliance details never are. Results say that appearing in search is not supplier approval by EGA.
+- Businesses choose separately whether their EDIF band appears in search (off by default); searchers see only the band name and whether it was independent.
+- Shortlists with notes, private to the searching organisation.
+- Requests to see more: the searcher says what, why and for how long; the business approves all or part of it for the same or a shorter period, or declines. Approval creates an ordinary consent grant the business can withdraw at any time. Both sides are notified; decisions are final; at most 25 requests a day per organisation.
+- Sample public profiles for the demonstration businesses.
+- Migration 0007; 8 more API tests (106 in total, both database setups); the browser walk-through covers listing, search, shortlist, a request and partial approval (35 steps).
+
 ## 0.5.0 (unreleased) — Programmes and impact
 
 ### Added

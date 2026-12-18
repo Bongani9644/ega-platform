@@ -94,10 +94,49 @@ const DEMO_ORGS = [
   { type: 'partner', legalName: 'Sample Advisory Co. (Pty) Ltd', trading: 'Sample Advisory Co.', reg: '2015/000003/07', region: 'KZN', industry: 'prof', user: 2, role: 'partner.practitioner', discoverable: false },
   { type: 'funder', legalName: 'Sample Growth Finance (Pty) Ltd', trading: 'Sample Growth Finance', reg: '2012/000004/07', region: 'WC', industry: 'finance', user: 3, role: 'funder.officer', discoverable: false },
   // Further sample businesses for the demonstration programme. No one signs in to them.
-  { type: 'smme', legalName: 'Sample Electrical Services (Pty) Ltd', trading: 'Sample Electrical', reg: '2018/000005/07', region: 'GP', industry: 'construction', user: null, role: null, discoverable: false },
-  { type: 'smme', legalName: 'Sample Logistics (Pty) Ltd', trading: 'Sample Logistics', reg: '2017/000006/07', region: 'NW', industry: 'transport', user: null, role: null, discoverable: false },
-  { type: 'smme', legalName: 'Sample Packaging (Pty) Ltd', trading: 'Sample Packaging', reg: '2020/000007/07', region: 'GP', industry: 'mfg', user: null, role: null, discoverable: false },
+  { type: 'smme', legalName: 'Sample Electrical Services (Pty) Ltd', trading: 'Sample Electrical', reg: '2018/000005/07', region: 'GP', industry: 'construction', user: null, role: null, discoverable: true },
+  { type: 'smme', legalName: 'Sample Logistics (Pty) Ltd', trading: 'Sample Logistics', reg: '2017/000006/07', region: 'NW', industry: 'transport', user: null, role: null, discoverable: true },
+  { type: 'smme', legalName: 'Sample Packaging (Pty) Ltd', trading: 'Sample Packaging', reg: '2020/000007/07', region: 'GP', industry: 'mfg', user: null, role: null, discoverable: true },
 ] as const;
+
+/** Fictional public profiles so supplier search has something to show. Every value is a sample. */
+const DEMO_PROFILES: Record<string, Record<string, unknown>> = {
+  'Sample Fabrication (Pty) Ltd': {
+    'company.description': 'Sample profile: steel fabrication, brackets and conveyor guards for mines and plants.', 'company.town': 'Germiston',
+    'company.year_established': 2019, 'company.employees_full_time': 14, 'products.summary': 'Brackets, guards, platforms, on-site repairs',
+    'supplier.categories': 'Steel fabrication; maintenance services', 'certifications.list': 'ISO 9001 (sample)', 'compliance.bbbee_level': '1',
+    'operations.regions_served': 'Gauteng, North West',
+  },
+  'Sample Electrical Services (Pty) Ltd': {
+    'company.description': 'Sample profile: electrical installation and maintenance for commercial and industrial sites.', 'company.town': 'Benoni',
+    'company.year_established': 2018, 'company.employees_full_time': 22, 'products.summary': 'Installations, compliance certificates, maintenance contracts',
+    'supplier.categories': 'Electrical services', 'certifications.list': 'Registered electrical contractor (sample)', 'compliance.bbbee_level': '2',
+    'operations.regions_served': 'Gauteng',
+  },
+  'Sample Logistics (Pty) Ltd': {
+    'company.description': 'Sample profile: road freight and warehousing for mining suppliers.', 'company.town': 'Rustenburg',
+    'company.year_established': 2017, 'company.employees_full_time': 35, 'products.summary': 'Road freight, cross-docking, small warehousing',
+    'supplier.categories': 'Transport and logistics', 'compliance.bbbee_level': '3', 'operations.regions_served': 'North West, Gauteng, Limpopo',
+  },
+  'Sample Packaging (Pty) Ltd': {
+    'company.description': 'Sample profile: corrugated boxes and printed packaging for food producers.', 'company.town': 'Midrand',
+    'company.year_established': 2020, 'company.employees_full_time': 7, 'products.summary': 'Corrugated boxes, printed sleeves, labels',
+    'supplier.categories': 'Packaging', 'certifications.list': 'FSC chain of custody (sample)', 'compliance.bbbee_level': '1',
+  },
+};
+
+async function seedDemoProfiles(tx: Queryable, orgIds: Record<string, string>, userId: string) {
+  for (const [name, fields] of Object.entries(DEMO_PROFILES)) {
+    for (const [key, value] of Object.entries(fields)) {
+      await tx.query(
+        `insert into passport.field_value (org_id, field_key, value, tier, updated_by)
+         select $1, $2, $3::jsonb, f.default_tier, $4 from config.passport_field f where f.key = $2
+         on conflict (org_id, field_key) do nothing`,
+        [orgIds[name], key, JSON.stringify(value), userId],
+      );
+    }
+  }
+}
 
 /**
  * A demonstration programme run by the sample corporate, with four sample businesses, so the
@@ -201,6 +240,7 @@ export async function seedDemo(db: Database, nodeEnv: string): Promise<{ organis
         [orgId, userIds[o.user], o.role],
       );
     }
+    await seedDemoProfiles(tx, orgIds, userIds[0]);
     await seedDemoProgramme(tx, orgIds, userIds[1], userIds[2]);
     const { rows: ega } = await tx.query<{ id: string }>(`select id from org.organisation where type = 'ega'`);
     if (ega.length) {

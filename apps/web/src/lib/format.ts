@@ -256,3 +256,18 @@ Object.assign(ACTION_LABEL, {
   'programme.review_started': 'Programme review started',
   'programme.review_completed': 'Programme review completed',
 });
+
+export const SIZE_LABEL: Record<string, string> = { micro: 'Micro (under 10 people)', small: 'Small (10 to 50)', medium: 'Medium (51 to 250)', large: 'Large (over 250)' };
+export const REQUEST_STATUS: Record<string, { label: string; tone: string }> = {
+  requested: { label: 'Waiting for the business', tone: 'badge badge-yellow' },
+  approved: { label: 'Approved', tone: 'badge badge-green' },
+  declined: { label: 'Declined', tone: 'badge' },
+  withdrawn: { label: 'Withdrawn', tone: 'badge' },
+};
+
+Object.assign(ACTION_LABEL, {
+  'access.requested': 'Asked a business to share more',
+  'access.request_withdrawn': 'Request to share more withdrawn',
+  'access.request_approved': 'Request to share more approved',
+  'access.request_declined': 'Request to share more declined',
+});

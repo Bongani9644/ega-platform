@@ -1,10 +1,11 @@
 import { ActionForm, SubmitButton } from '@/components/forms';
 import { EmptyState, PageHeader, TierBadge } from '@/components/ui';
 import { api } from '@/lib/api';
-import { formatDate, formatDateTime, ORG_TYPE_LABEL, TIER_HELP, TIER_LABEL } from '@/lib/format';
-import type { Grant, OrgType, Tier } from '@/lib/types';
+import { formatDate, formatDateTime, ORG_TYPE_LABEL, REQUEST_STATUS, TIER_HELP, TIER_LABEL } from '@/lib/format';
+import type { AccessRequest, Grant, OrgType, Tier } from '@/lib/types';
 import { workspace } from '@/lib/workspace';
 import { grantAccess, setDiscoverable, withdrawGrant } from '@/app/app/actions';
+import { decideRequest, setEdifInSearch } from '@/app/app/supplier-actions';
 
 export const metadata = { title: 'Sharing and access' };
 
@@ -17,11 +18,14 @@ export default async function Sharing({ params, searchParams }: { params: Promis
   const w = await workspace(orgId);
   if (w.org.type !== 'smme') return <EmptyState title="Sharing settings are for SMME workspaces" />;
   const canShare = w.can('consent.grants.manage');
-  const [grants, log, directory] = await Promise.all([
+  const [grants, log, directory, requests] = await Promise.all([
     api<{ given: GivenGrant[] }>('/v1/consent-grants', { orgId }),
     canShare ? api<Access[]>('/v1/consent-grants/access-log', { orgId }) : Promise.resolve([]),
     canShare ? api<{ id: string; name: string; type: OrgType; is_demo: boolean }[]>(`/v1/directory/organisations?q=${encodeURIComponent(q.slice(0, 100))}`, { orgId }) : Promise.resolve([]),
+    api<AccessRequest[]>('/v1/access-requests?box=received', { orgId }),
   ]);
+  const open = requests.filter((r) => r.status === 'requested');
+  const answered = requests.filter((r) => r.status !== 'requested').slice(0, 10);
   const active = grants.given.filter((g) => g.status === 'active');
   const past = grants.given.filter((g) => g.status !== 'active');
 
@@ -44,6 +48,66 @@ export default async function Sharing({ params, searchParams }: { params: Promis
           ) : null}
         </div>
       </div>
+
+      {w.org.isDiscoverable ? (
+        <div className="card between" style={{ alignItems: 'center' }}>
+          <div style={{ maxWidth: 680 }}>
+            <h2 className="section-title">Show my EDIF maturity band in supplier search</h2>
+            <p className="muted small">Searchers see only the band name of your latest completed assessment (for example &ldquo;Established&rdquo;) and whether it was independent, never your scores or answers.</p>
+          </div>
+          {w.can('org.profile.update') ? (
+            <ActionForm action={setEdifInSearch.bind(null, orgId)} className="row">
+              <input type="hidden" name="show" value={w.org.showEdifInSearch ? 'off' : 'on'} />
+              <span className={w.org.showEdifInSearch ? 'badge badge-green' : 'badge'}>{w.org.showEdifInSearch ? 'Shown' : 'Not shown'}</span>
+              <SubmitButton className="btn btn-secondary btn-small">{w.org.showEdifInSearch ? 'Stop showing it' : 'Show it'}</SubmitButton>
+            </ActionForm>
+          ) : null}
+        </div>
+      ) : null}
+
+      <section className="card stack" aria-labelledby="req-title">
+        <h2 id="req-title" className="section-title">Requests to see more{open.length ? ` (${open.length} waiting)` : ''}</h2>
+        {open.length ? open.map((r) => (
+          <article key={r.id} className="stack" style={{ gap: 8, borderTop: '1px solid var(--grey-200)', paddingTop: 12 }} aria-label={`Request from ${r.requesterName}`}>
+            <div className="between" style={{ alignItems: 'flex-start' }}>
+              <div>
+                <p className="strong">{r.requesterName ?? 'An organisation'}</p>
+                <p className="small">&ldquo;{r.purpose}&rdquo;</p>
+                <p className="muted small">Asked {formatDate(r.createdAt)} for {r.durationDays} days</p>
+              </div>
+              <div className="row" style={{ gap: 6 }}>{r.tiers.map((t) => <TierBadge key={t} tier={t} />)}</div>
+            </div>
+            {canShare ? (
+              <ActionForm action={decideRequest.bind(null, orgId, r.id)} className="stack" aria-label={`Answer ${r.requesterName}`}>
+                <fieldset className="row" style={{ border: 0, padding: 0, margin: 0 }}>
+                  <legend className="sr-only">What to share</legend>
+                  {r.tiers.map((t) => (
+                    <label key={t} className="small" style={{ display: 'flex', gap: 6 }}><input type="checkbox" name="tiers" value={t} defaultChecked={t === 'shared'} /> {t === 'shared' ? 'Share my "Shared on request" information' : 'Share my confidential information'}</label>
+                  ))}
+                  <label className="small row" style={{ gap: 6 }}>for
+                    <select name="durationDays" className="select" style={{ width: 'auto' }} defaultValue={String(Math.min(30, r.durationDays))} aria-label="For how long">
+                      {[7, 30, 90, 180, 365].filter((d) => d <= r.durationDays).map((d) => <option key={d} value={d}>{d} days</option>)}
+                    </select>
+                  </label>
+                </fieldset>
+                <input name="note" className="input" maxLength={1000} placeholder="Note to the organisation (optional)" aria-label="Note to the organisation" />
+                <div className="row">
+                  <SubmitButton name="decision" value="approved" pendingText="Saving…">Approve</SubmitButton>
+                  <SubmitButton name="decision" value="declined" className="btn btn-secondary" pendingText="Saving…">Decline</SubmitButton>
+                </div>
+              </ActionForm>
+            ) : <p className="muted small">An owner of your business can approve or decline.</p>}
+          </article>
+        )) : <p className="muted">No one is waiting for an answer. Organisations that find you in supplier search can ask to see more; nothing is shared unless you approve.</p>}
+        {answered.length ? (
+          <details>
+            <summary className="small strong" style={{ cursor: 'pointer' }}>Earlier requests</summary>
+            <ul className="stack small" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', gap: 6 }}>
+              {answered.map((r) => <li key={r.id}>{r.requesterName} · {formatDate(r.createdAt)} · <span className={REQUEST_STATUS[r.status].tone}>{REQUEST_STATUS[r.status].label}</span></li>)}
+            </ul>
+          </details>
+        ) : null}
+      </section>
 
       <div className="card stack">
         <h2 className="section-title">Who can see more</h2>

@@ -30,7 +30,7 @@ export default async function SharedPassport({ params }: { params: Promise<{ org
   const o = view.organisation;
   return (
     <>
-      <p className="small"><Link href={`/app/w/${orgId}/shared`}>← Shared with us</Link></p>
+      <p className="small row" style={{ gap: 16 }}><Link href={`/app/w/${orgId}/shared`}>← Shared with us</Link>{w.can('suppliers.search') ? <Link href={`/app/w/${orgId}/suppliers`}>← Supplier search</Link> : null}</p>
       <PageHeader
         eyebrow="Business Passport"
         title={o.tradingName ?? o.legalName}

@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0006)
+# Data dictionary (migrations 0001–0007)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -46,3 +46,6 @@
 | `prog.indicator_report` | A business's figure for an indicator and period, with evidence quality and document | One per business, indicator and period; only the owner or EGA can mark it independently verified, with a document |
 | `prog.result` | Funding applied for, approved and paid out; contract opportunities and awards; certifications | Approved and paid-out funding are separate records; same verification rule |
 | `prog.review_dimension`, `prog.review`, `prog.review_score` | EGA's programme effectiveness reviews on the ten EGA-EDIF section 8 dimensions | EGA writes; owners read completed reviews |
+| `org.organisation.show_edif_in_search` | Whether a listed business shows its EDIF band in supplier search | Off by default; only the business changes it |
+| `supplier.shortlist` | Businesses a searching organisation saved, with a note | Visible only to that organisation |
+| `consent.access_request` | A request to a listed business to share more: tiers, purpose, period, answer | Only the business approves or declines, only the requester withdraws; final once answered; approval creates a `consent.grant` |

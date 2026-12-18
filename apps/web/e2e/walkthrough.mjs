@@ -505,6 +505,49 @@ try {
   await expectText(demoCorp, 'EGA completed a review');
   step('EGA reviews programme effectiveness on the ten section 8 dimensions; the owner is told');
 
+  // ------------------------------------------------------------------ supplier search
+  await smme.goto(`${smmeBase}/sharing`);
+  await smme.click('button:has-text("List my business")');
+  await expectText(smme, 'Your business is now listed in supplier search.');
+  await smme.click('button:has-text("Show it")');
+  await expectText(smme, 'Your EDIF maturity band now shows in supplier search.');
+  await corp.goto(`${corpBase}/suppliers`);
+  await expectText(corp, 'Sample Packaging');
+  await expectText(corp, `Sample Steelworks ${run}`);
+  await expectText(corp, 'EDIF: Established (independent)');
+  await shot(corp, '39-supplier-search');
+  await corp.fill('#sq', 'packaging');
+  await corp.click('form[aria-label=Filters] button:has-text("Search")');
+  await corp.waitForURL(/q=packaging/, { waitUntil: 'commit' });
+  await corp.locator('article', { hasText: 'Sample Packaging' }).locator('button:has-text("Add to shortlist")').click();
+  await expectText(corp, 'Saved to your shortlist.');
+  await corp.goto(`${corpBase}/suppliers?q=steelworks`);
+  const card = corp.locator('article', { hasText: `Sample Steelworks ${run}` });
+  await card.locator('summary:has-text("Ask to see more")').click();
+  await card.locator('input[name=tiers][value=confidential]').check();
+  await card.locator('textarea[name=purpose]').fill('Supplier onboarding for conveyor guards on our Rustenburg site.');
+  await shot(corp, '40-supplier-request');
+  await card.locator('button:has-text("Send request")').click();
+  await expectText(corp, 'Request sent');
+  await corp.goto(`${corpBase}/suppliers?view=shortlist`);
+  await corp.locator('form[aria-label="Note on Sample Packaging"] input[name=note]').fill('Quote for printed sleeves');
+  await corp.locator('form[aria-label="Note on Sample Packaging"] button:has-text("Save")').click();
+  await expectText(corp, 'Saved to your shortlist.');
+  step('corporate searches listed businesses, filters, shortlists with a note and asks one to share more');
+
+  await smme.goto(`${smmeBase}/sharing`);
+  await expectText(smme, 'Requests to see more (1 waiting)');
+  await expectText(smme, 'Supplier onboarding for conveyor guards');
+  await shot(smme, '41-smme-access-request');
+  await smme.click('button:has-text("Approve")');
+  // the answered request moves to "Earlier requests" and the access appears under "Who can see more"
+  await expectText(smme, 'Earlier requests');
+  await smme.locator('td', { hasText: `Sample Mining Buyer ${run}` }).first().waitFor();
+  await corp.goto(`${corpBase}/suppliers?view=requests`);
+  await expectText(corp, 'Approved');
+  await expectText(corp, 'unless the business withdraws it');
+  step('the business approves only the shared part, for 30 days; the corporate sees the answer');
+
   // ------------------------------------------------------------------ switching workspaces
   await smme.goto(`${WEB}/app/new-organisation`);
   await smme.check('input[value=partner]');

@@ -30,6 +30,7 @@ export interface Organisation {
   website: string | null;
   verificationStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
   isDiscoverable: boolean;
+  showEdifInSearch: boolean;
   isDemo: boolean;
   createdAt: string;
 }
@@ -342,4 +343,47 @@ export interface ProgrammeReview {
   completedAt: string | null;
   reviewer: string;
   dimensions: { key: string; name: string; guidance: string; score: number | null; design: string; implementation: string; experience: string; outputs: string; outcomes: string }[];
+}
+
+// ---------------------------------------------------------------- supplier search
+
+export interface SupplierResult {
+  id: string;
+  name: string;
+  isDemo: boolean;
+  verified: boolean;
+  region: { code: string; name: string | null } | null;
+  industry: { code: string; name: string | null } | null;
+  countryCode: string;
+  town: string | null;
+  description: string | null;
+  products: string | null;
+  categories: string | null;
+  certifications: string | null;
+  regionsServed: string | null;
+  yearEstablished: number | null;
+  yearsTrading: number | null;
+  sizeBand: 'micro' | 'small' | 'medium' | 'large' | null;
+  bbbeeLevel: string | null;
+  edif: { band: number; name: string | null; independent: boolean } | null;
+  shortlisted: boolean;
+  shortlistNote: string | null;
+  request: 'requested' | 'approved' | 'declined' | 'withdrawn' | null;
+}
+
+export interface AccessRequest {
+  id: string;
+  requesterId: string;
+  requesterName: string | null;
+  businessId: string;
+  businessName: string | null;
+  tiers: ('shared' | 'confidential')[];
+  purpose: string;
+  durationDays: number;
+  status: 'requested' | 'approved' | 'declined' | 'withdrawn';
+  responseNote: string;
+  createdAt: string;
+  decidedAt: string | null;
+  accessEndsAt: string | null;
+  accessWithdrawnAt: string | null;
 }

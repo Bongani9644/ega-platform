@@ -39,6 +39,7 @@ function navFor(type: OrgType, base: string) {
   return [
     { href: base, label: 'Dashboard', exact: true },
     { href: `${base}/opportunities`, label: 'Opportunities' },
+    { href: `${base}/suppliers`, label: 'Supplier search' },
     { href: `${base}/programmes`, label: 'Programmes' },
     ...(type === 'partner' ? [{ href: `${base}/assessments`, label: 'Assessments' }] : []),
     { href: `${base}/shared`, label: 'Shared with us' },
