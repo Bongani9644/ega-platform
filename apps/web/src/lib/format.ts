@@ -330,3 +330,9 @@ Object.assign(ACTION_LABEL, {
   'engagement.session_removed': 'Support session removed', 'engagement.report_written': 'Progress report written', 'engagement.reviewed': 'Engagement reviewed',
   'funding.approval_recorded': 'Funding approval recorded', 'funding.disbursement_recorded': 'Funding payment recorded', 'funding.referred': 'Funding opportunity suggested',
 });
+
+Object.assign(ACTION_LABEL, {
+  'privacy.exported': 'Organisation data downloaded', 'privacy.exported_personal': 'Personal data downloaded', 'privacy.requested': 'Privacy request sent',
+  'privacy.request_in_progress': 'Privacy request being handled', 'privacy.request_completed': 'Privacy request completed', 'privacy.request_declined': 'Privacy request declined',
+  'privacy.erased': 'Data erased on request',
+});

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0 (unreleased) — Privacy and security before launch
+
+### Added
+- "Privacy and data" page for everyone: download all of the organisation's data, or your own, as a file; ask EGA to correct, stop using or delete data, for the organisation or yourself; follow requests and read EGA's answers.
+- "Privacy requests" page for EGA privacy staff: requests oldest due first with overdue flags, written answers, and erasure of an organisation or a person after a confirmation. Erasure withdraws all sharing, deletes Passport answers, documents and files, clears application answers and removes members, while keeping the audit trail. A person who is an organisation's last manager cannot be erased until someone else manages it.
+- Rate limits on the API and on sign-in, with clear "try again later" answers.
+- Security headers and a Content Security Policy on the web app and the API.
+- Backup and restore scripts (`infra/backup/`), tested by restoring a full copy and comparing it, and a runbook.
+- The access log on the Sharing page groups repeated views by the same viewer on the same day ("4 times that day, first at 09:12").
+- Migration 0010; 9 more API tests (128 in total, both database setups) including a sweep that fails if any route is left open without sign-in; the browser walk-through covers a data download, a correction request answered by EGA and a person's erasure.
+
+### Changed
+- zod upgraded to 4.x to clear a reported security advisory; dependency audit is clean.
+
+### Fixed
+- Invitation acceptance in the walk-through waited too little for the page to load.
+
 ## 0.8.0 (unreleased) — Development partner and funding portals
 
 ### Added

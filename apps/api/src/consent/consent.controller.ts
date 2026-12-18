@@ -105,10 +105,14 @@ export class ConsentController {
   @ApiOperation({ summary: 'Who viewed this organisation\'s shared or confidential information.' })
   async accessLog(@Ctx() ctx: RequestContext) {
     return withContext(this.db, ctx, async (tx) => {
+      // Repeated views by the same organisation of the same thing on the same day are shown once, with a count.
       const { rows } = await tx.query(
-        `select a.occurred_at as "occurredAt", a.viewer_org_id as "viewerOrganisationId", n.name as "viewerName", a.tier, a.resource, a.purpose
+        `select max(a.occurred_at) as "occurredAt", min(a.occurred_at) as "firstAt", count(*)::int as views,
+                a.viewer_org_id as "viewerOrganisationId", n.name as "viewerName", a.tier, a.resource, max(a.purpose) as purpose
            from audit.data_access a left join consent.counterparty_names() n on n.id = a.viewer_org_id
-          where a.subject_org_id = $1 order by a.occurred_at desc limit 200`,
+          where a.subject_org_id = $1
+          group by (a.occurred_at at time zone 'Africa/Johannesburg')::date, a.viewer_org_id, n.name, a.tier, a.resource
+          order by 1 desc limit 200`,
         [ctx.org!.id],
       );
       return rows;

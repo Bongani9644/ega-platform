@@ -21,7 +21,7 @@ const DraftSchema = z
 class DraftDto extends createZodDto(DraftSchema) {}
 
 const SubmitSchema = z.object({
-  consent: z.literal(true, { errorMap: () => ({ message: 'You need to agree to share this information before you submit.' }) }),
+  consent: z.literal(true, { message: 'You need to agree to share this information before you submit.' }),
 });
 class SubmitDto extends createZodDto(SubmitSchema) {}
 

@@ -5,6 +5,8 @@ import { AdminController } from './admin/admin.controller';
 import { AuditController } from './audit/audit.controller';
 import { AuditService } from './audit/audit.service';
 import { AuthGuard } from './auth/auth.guard';
+import { RATE_COUNTER, RateCounter, RateLimitGuard } from './common/rate-limit';
+import { PrivacyController } from './privacy/privacy.controller';
 import { TOKEN_VERIFIER, type TokenVerifier } from './auth/token-verifier';
 import { AllExceptionsFilter } from './common/exception.filter';
 import { ConfigController, HealthController } from './config/config.controller';
@@ -58,6 +60,8 @@ export class AppModule {
       { provide: STORAGE_PORT, useValue: deps.storage },
       { provide: SCANNER_PORT, useValue: deps.scanner },
       { provide: APP_GUARD, useClass: AuthGuard },
+      { provide: RATE_COUNTER, useValue: new RateCounter() },
+      { provide: APP_GUARD, useClass: RateLimitGuard },
       { provide: APP_PIPE, useClass: ZodValidationPipe },
       { provide: APP_FILTER, useClass: AllExceptionsFilter },
       AuditService,
@@ -73,6 +77,7 @@ export class AppModule {
         SuppliersController,
         SupportController,
         FundingController,
+        PrivacyController,
         ContentController,
         ResearchController,
         ConfigController,

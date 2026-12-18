@@ -8,6 +8,7 @@ import { Errors } from '../common/errors';
 import { DATABASE, type Database, type Queryable } from '../database/database';
 import { withContext, type RequestContext } from '../database/request-context';
 import { applicantFacts, checkEligibility } from './eligibility';
+import { patchSchema } from '../common/patch-schema';
 
 const KINDS = ['programme', 'procurement', 'funding', 'support'] as const;
 const text = (max: number) => z.string().trim().max(max);
@@ -43,7 +44,7 @@ const OpportunityFields = z.object({
   closesAt: z.string().datetime({ offset: true }),
 });
 class CreateDto extends createZodDto(OpportunityFields) {}
-class UpdateDto extends createZodDto(OpportunityFields.partial()) {}
+class UpdateDto extends createZodDto(patchSchema(OpportunityFields)) {}
 
 const ListQuery = z.object({
   kind: z.enum(KINDS).optional(),

@@ -30,6 +30,10 @@ const EnvSchema = z
     /** ClamAV daemon for scanning uploads. Without it, documents stay private to their owner. */
     CLAMAV_HOST: z.string().optional(),
     CLAMAV_PORT: z.coerce.number().int().positive().default(3310),
+    /** Request limits per person and per address. Off by default only in automated tests. */
+    RATE_LIMIT_ENABLED: z.enum(['true', 'false']).optional(),
+    /** Set when the API runs behind a load balancer or proxy, so limits use the visitor's address. */
+    TRUST_PROXY: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   })
   .superRefine((env, ctx) => {
     if (env.AUTH_MODE === 'test' && env.NODE_ENV !== 'test') {
@@ -43,6 +47,9 @@ const EnvSchema = z
     }
     if (env.EMAIL_DRIVER === 'log' && (env.NODE_ENV === 'staging' || env.NODE_ENV === 'production')) {
       ctx.addIssue({ code: 'custom', path: ['EMAIL_DRIVER'], message: 'The log email driver is for development only' });
+    }
+    if (env.RATE_LIMIT_ENABLED === 'false' && (env.NODE_ENV === 'staging' || env.NODE_ENV === 'production')) {
+      ctx.addIssue({ code: 'custom', path: ['RATE_LIMIT_ENABLED'], message: 'Request limits cannot be switched off in staging or production' });
     }
     if (env.STORAGE_DRIVER === 'local' && (env.NODE_ENV === 'staging' || env.NODE_ENV === 'production')) {
       ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'Local disk storage is for development only' });

@@ -7,6 +7,7 @@ import { Ctx, RequireOrg, RequirePermissions } from '../auth/auth.decorators';
 import { Errors } from '../common/errors';
 import { DATABASE, type Database, type Queryable } from '../database/database';
 import { withContext, type RequestContext } from '../database/request-context';
+import { patchSchema } from '../common/patch-schema';
 
 const FrameworkUpdate = z
   .object({
@@ -38,7 +39,7 @@ const IndicatorFields = z.object({
   suggestedIntervention: z.string().max(60).nullable().default(null),
 });
 class IndicatorDto extends createZodDto(IndicatorFields) {}
-class IndicatorUpdateDto extends createZodDto(IndicatorFields.partial()) {}
+class IndicatorUpdateDto extends createZodDto(patchSchema(IndicatorFields)) {}
 
 const ReviewNote = z.object({ note: z.string().trim().min(5).max(2000) });
 class ReviewNoteDto extends createZodDto(ReviewNote) {}

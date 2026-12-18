@@ -7,6 +7,7 @@ import { Ctx, RequirePermissions } from '../auth/auth.decorators';
 import { Errors } from '../common/errors';
 import { DATABASE, type Database, type Queryable } from '../database/database';
 import { withContext, type RequestContext } from '../database/request-context';
+import { patchSchema } from '../common/patch-schema';
 
 const OWNER_ROLE: Record<string, string> = {
   smme: 'smme.owner',
@@ -30,8 +31,7 @@ const RegisterSchema = z.object({
 });
 class RegisterDto extends createZodDto(RegisterSchema) {}
 
-const UpdateSchema = RegisterSchema.omit({ type: true, countryCode: true })
-  .partial()
+const UpdateSchema = patchSchema(RegisterSchema.omit({ type: true, countryCode: true }))
   .extend({ isDiscoverable: z.boolean().optional(), showEdifInSearch: z.boolean().optional(), researchConsent: z.boolean().optional() })
   .refine((v) => Object.keys(v).length > 0, 'Send at least one field to change.');
 class UpdateDto extends createZodDto(UpdateSchema) {}

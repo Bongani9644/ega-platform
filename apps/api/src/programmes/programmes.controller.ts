@@ -8,6 +8,7 @@ import { Errors } from '../common/errors';
 import { DATABASE, type Database, type Queryable } from '../database/database';
 import { withContext, type RequestContext } from '../database/request-context';
 import { buildImpactReport, impactCsv, type ImpactQuery } from './impact';
+import { patchSchema } from '../common/patch-schema';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const EVIDENCE = z.enum(['self_reported', 'documented', 'independently_verified', 'estimated']);
@@ -28,7 +29,7 @@ const ProgrammeFields = z.object({
   opportunityId: z.string().uuid().nullable().optional(),
 });
 class CreateDto extends createZodDto(ProgrammeFields) {}
-const Update = ProgrammeFields.partial().extend({ status: z.enum(['active', 'completed', 'cancelled']).optional() });
+const Update = patchSchema(ProgrammeFields).extend({ status: z.enum(['active', 'completed', 'cancelled']).optional() });
 class UpdateDto extends createZodDto(Update) {}
 
 class EnrolDto extends createZodDto(z.object({ applicationId: z.string().uuid() })) {}
@@ -36,7 +37,7 @@ class BeneficiaryUpdateDto extends createZodDto(z.object({ status: z.enum(['acti
 class AssignDto extends createZodDto(z.object({ beneficiaryId: z.string().uuid(), partnerOrganisationId: z.string().uuid(), role: z.string().trim().min(2).max(80).default('Advisor') })) {}
 const Milestone = z.object({ title: z.string().trim().min(3).max(200), description: z.string().trim().max(2000).default(''), dueOn: DATE.nullable().optional(), position: z.number().int().min(0).max(1000).default(0) });
 class MilestoneDto extends createZodDto(Milestone) {}
-class MilestoneUpdateDto extends createZodDto(Milestone.partial()) {}
+class MilestoneUpdateDto extends createZodDto(patchSchema(Milestone)) {}
 class ProgressDto extends createZodDto(z.object({ status: z.enum(['pending', 'done', 'missed', 'not_applicable']), note: z.string().trim().max(1000).default('') })) {}
 class DeliveryDto extends createZodDto(z.object({
   interventionKey: z.string().max(60),

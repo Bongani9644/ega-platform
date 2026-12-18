@@ -1396,7 +1396,6 @@
             "in": "query",
             "schema": {
               "maxItems": 20,
-              "default": [],
               "type": "array",
               "items": {
                 "type": "string",
@@ -1432,13 +1431,11 @@
           },
           {
             "name": "minYears",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "minimum": 0,
               "maximum": 100,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "type": "integer"
             }
           },
@@ -1454,25 +1451,21 @@
           },
           {
             "name": "bbbeeMax",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "minimum": 0,
               "maximum": 8,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "type": "integer"
             }
           },
           {
             "name": "edifMin",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "minimum": 0,
               "maximum": 5,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "type": "integer"
             }
           },
@@ -1481,7 +1474,6 @@
             "required": false,
             "in": "query",
             "schema": {
-              "default": false,
               "type": "boolean"
             }
           },
@@ -1492,9 +1484,6 @@
             "schema": {
               "minimum": 1,
               "maximum": 500,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
-              "default": 1,
               "type": "integer"
             }
           }
@@ -2815,6 +2804,257 @@
         ]
       }
     },
+    "/v1/privacy/export": {
+      "get": {
+        "operationId": "PrivacyController_exportOrganisation",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Everything EGA Connect holds about your organisation, as JSON. Files are listed; download them from Documents.",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/v1/privacy/export/me": {
+      "get": {
+        "operationId": "PrivacyController_exportMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Everything EGA Connect holds about you personally, as JSON.",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/v1/privacy/requests": {
+      "post": {
+        "operationId": "PrivacyController_request",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask EGA's Information Officer to correct, stop using or delete data about your organisation (owners and admins) or yourself. Answered within 30 days.",
+        "tags": [
+          "Privacy"
+        ]
+      },
+      "get": {
+        "operationId": "PrivacyController_mine",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your own requests and, in an organisation workspace, the organisation's.",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/v1/admin/privacy-requests": {
+      "get": {
+        "operationId": "PrivacyController_queue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "open",
+              "type": "string",
+              "enum": [
+                "open",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Privacy requests, oldest due first, with overdue ones flagged.",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/v1/admin/privacy-requests/{id}": {
+      "post": {
+        "operationId": "PrivacyController_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take on, complete or decline a request, with a written answer the requester sees.",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/v1/admin/privacy-requests/{id}/erase": {
+      "post": {
+        "operationId": "PrivacyController_erase",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EraseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Carry out a deletion request: removes or de-identifies the organisation's data (or the person's account) and deletes its files. The audit trail, the access log and records EGA must keep by law are retained. Cannot be undone.",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
     "/v1/content-reference": {
       "get": {
         "operationId": "ContentController_reference",
@@ -3283,13 +3523,11 @@
           },
           {
             "name": "year",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "minimum": 2000,
               "maximum": 2100,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "type": "integer"
             }
           },
@@ -3305,13 +3543,11 @@
           },
           {
             "name": "limit",
-            "required": true,
+            "required": false,
             "in": "query",
             "schema": {
               "minimum": 1,
               "maximum": 100,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "default": 50,
               "type": "integer"
             }
@@ -3409,6 +3645,7 @@
             "in": "query",
             "schema": {
               "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "type": "string"
             }
           },
@@ -4083,8 +4320,6 @@
             "schema": {
               "minimum": 1,
               "maximum": 200,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "default": 50,
               "type": "integer"
             }
@@ -4095,7 +4330,7 @@
             "in": "query",
             "schema": {
               "minimum": 0,
-              "exclusiveMinimum": false,
+              "maximum": 9007199254740991,
               "default": 0,
               "type": "integer"
             }
@@ -4223,8 +4458,6 @@
             "schema": {
               "minimum": 1,
               "maximum": 500,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "default": 100,
               "type": "integer"
             }
@@ -4234,9 +4467,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "minimum": 0,
+              "maximum": 9007199254740991,
               "exclusiveMinimum": true,
-              "type": "integer"
+              "type": "integer",
+              "minimum": 0
             }
           }
         ],
@@ -5569,8 +5803,6 @@
             "schema": {
               "minimum": 1,
               "maximum": 100,
-              "exclusiveMaximum": false,
-              "exclusiveMinimum": false,
               "default": 30,
               "type": "integer"
             }
@@ -6971,78 +7203,77 @@
             "maxLength": 400
           },
           "description": {
+            "default": "",
             "type": "string",
-            "maxLength": 8000,
-            "default": ""
+            "maxLength": 8000
           },
           "benefits": {
-            "type": "array",
+            "default": [],
             "maxItems": 15,
+            "type": "array",
             "items": {
               "type": "string",
               "minLength": 2,
               "maxLength": 300
-            },
-            "default": []
+            }
           },
           "regionCodes": {
-            "type": "array",
+            "default": [],
             "maxItems": 20,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 10
-            },
-            "default": []
+            }
           },
           "industryCodes": {
-            "type": "array",
+            "default": [],
             "maxItems": 20,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 40
-            },
-            "default": []
+            }
           },
           "minYearsTrading": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
             "maximum": 100,
-            "exclusiveMaximum": false,
-            "nullable": true,
-            "default": null
+            "default": null,
+            "nullable": true
           },
           "minEmployees": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "nullable": true,
-            "default": null
+            "maximum": 9007199254740991,
+            "default": null,
+            "nullable": true
           },
           "maxEmployees": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "nullable": true,
-            "default": null
+            "maximum": 9007199254740991,
+            "default": null,
+            "nullable": true
           },
           "otherCriteria": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "requiredDocuments": {
-            "type": "array",
+            "default": [],
             "maxItems": 10,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 40
-            },
-            "default": []
+            }
           },
           "questions": {
-            "type": "array",
+            "default": [],
             "maxItems": 15,
+            "type": "array",
             "items": {
               "type": "object",
               "properties": {
@@ -7056,25 +7287,28 @@
                   "maxLength": 300
                 },
                 "help": {
+                  "default": "",
                   "type": "string",
-                  "maxLength": 300,
-                  "default": ""
+                  "maxLength": 300
                 },
                 "required": {
-                  "type": "boolean",
-                  "default": true
+                  "default": true,
+                  "type": "boolean"
                 }
               },
               "required": [
                 "key",
                 "label"
               ]
-            },
-            "default": []
+            }
           },
           "shareTiers": {
-            "type": "array",
+            "default": [
+              "platform",
+              "shared"
+            ],
             "minItems": 1,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -7082,48 +7316,46 @@
                 "shared",
                 "confidential"
               ]
-            },
-            "default": [
-              "platform",
-              "shared"
-            ]
+            }
           },
           "places": {
             "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "nullable": true,
-            "default": null
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "default": null,
+            "nullable": true
           },
           "duration": {
+            "default": "",
             "type": "string",
-            "maxLength": 120,
-            "default": ""
+            "maxLength": 120
           },
           "costToApplicant": {
+            "default": "",
             "type": "string",
-            "maxLength": 200,
-            "default": ""
+            "maxLength": 200
           },
           "fundingNote": {
+            "default": "",
             "type": "string",
-            "maxLength": 300,
-            "default": ""
+            "maxLength": 300
           },
           "selectionProcess": {
+            "default": "",
             "type": "string",
-            "maxLength": 3000,
-            "default": ""
+            "maxLength": 3000
           },
           "contactEmail": {
             "type": "string",
             "format": "email",
-            "nullable": true,
-            "default": null
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "default": null,
+            "nullable": true
           },
           "closesAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           }
         },
         "required": [
@@ -7157,77 +7389,66 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 8000,
-            "default": ""
+            "maxLength": 8000
           },
           "benefits": {
-            "type": "array",
             "maxItems": 15,
+            "type": "array",
             "items": {
               "type": "string",
               "minLength": 2,
               "maxLength": 300
-            },
-            "default": []
+            }
           },
           "regionCodes": {
-            "type": "array",
             "maxItems": 20,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 10
-            },
-            "default": []
+            }
           },
           "industryCodes": {
-            "type": "array",
             "maxItems": 20,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 40
-            },
-            "default": []
+            }
           },
           "minYearsTrading": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
             "maximum": 100,
-            "exclusiveMaximum": false,
-            "nullable": true,
-            "default": null
+            "nullable": true
           },
           "minEmployees": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "nullable": true,
-            "default": null
+            "maximum": 9007199254740991,
+            "nullable": true
           },
           "maxEmployees": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "nullable": true,
-            "default": null
+            "maximum": 9007199254740991,
+            "nullable": true
           },
           "otherCriteria": {
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "requiredDocuments": {
-            "type": "array",
             "maxItems": 10,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 40
-            },
-            "default": []
+            }
           },
           "questions": {
-            "type": "array",
             "maxItems": 15,
+            "type": "array",
             "items": {
               "type": "object",
               "properties": {
@@ -7241,25 +7462,24 @@
                   "maxLength": 300
                 },
                 "help": {
+                  "default": "",
                   "type": "string",
-                  "maxLength": 300,
-                  "default": ""
+                  "maxLength": 300
                 },
                 "required": {
-                  "type": "boolean",
-                  "default": true
+                  "default": true,
+                  "type": "boolean"
                 }
               },
               "required": [
                 "key",
                 "label"
               ]
-            },
-            "default": []
+            }
           },
           "shareTiers": {
-            "type": "array",
             "minItems": 1,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -7267,48 +7487,40 @@
                 "shared",
                 "confidential"
               ]
-            },
-            "default": [
-              "platform",
-              "shared"
-            ]
+            }
           },
           "places": {
             "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "nullable": true,
-            "default": null
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": true
           },
           "duration": {
             "type": "string",
-            "maxLength": 120,
-            "default": ""
+            "maxLength": 120
           },
           "costToApplicant": {
             "type": "string",
-            "maxLength": 200,
-            "default": ""
+            "maxLength": 200
           },
           "fundingNote": {
             "type": "string",
-            "maxLength": 300,
-            "default": ""
+            "maxLength": 300
           },
           "selectionProcess": {
             "type": "string",
-            "maxLength": 3000,
-            "default": ""
+            "maxLength": 3000
           },
           "contactEmail": {
             "type": "string",
             "format": "email",
-            "nullable": true,
-            "default": null
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "nullable": true
           },
           "closesAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           }
         }
       },
@@ -7317,7 +7529,8 @@
         "properties": {
           "applicationId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
@@ -7350,7 +7563,8 @@
         "properties": {
           "assessorOrganisationId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
@@ -7366,9 +7580,9 @@
             "maxLength": 200
           },
           "description": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "dueOn": {
             "type": "string",
@@ -7376,12 +7590,10 @@
             "nullable": true
           },
           "position": {
+            "default": 0,
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "maximum": 1000,
-            "exclusiveMaximum": false,
-            "default": 0
+            "maximum": 1000
           }
         },
         "required": [
@@ -7398,8 +7610,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "dueOn": {
             "type": "string",
@@ -7409,10 +7620,7 @@
           "position": {
             "type": "integer",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "maximum": 1000,
-            "exclusiveMaximum": false,
-            "default": 0
+            "maximum": 1000
           }
         }
       },
@@ -7429,9 +7637,9 @@
             ]
           },
           "note": {
+            "default": "",
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           }
         },
         "required": [
@@ -7450,12 +7658,10 @@
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "hours": {
+            "default": 0,
             "type": "number",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "maximum": 1000,
-            "exclusiveMaximum": false,
-            "default": 0
+            "maximum": 1000
           },
           "description": {
             "type": "string",
@@ -7482,11 +7688,13 @@
             "maxLength": 600
           },
           "help": {
+            "default": "",
             "type": "string",
-            "maxLength": 1500,
-            "default": ""
+            "maxLength": 1500
           },
           "options": {
+            "minItems": 5,
+            "maxItems": 5,
             "type": "array",
             "items": {
               "type": "string",
@@ -7495,24 +7703,22 @@
             }
           },
           "evidenceGuidance": {
+            "default": "",
             "type": "string",
-            "maxLength": 1500,
-            "default": ""
+            "maxLength": 1500
           },
           "evidenceFromLevel": {
             "type": "integer",
             "minimum": 1,
-            "exclusiveMinimum": false,
             "maximum": 5,
-            "exclusiveMaximum": false,
-            "nullable": true,
-            "default": null
+            "default": null,
+            "nullable": true
           },
           "suggestedIntervention": {
             "type": "string",
             "maxLength": 60,
-            "nullable": true,
-            "default": null
+            "default": null,
+            "nullable": true
           }
         },
         "required": [
@@ -7526,7 +7732,8 @@
         "properties": {
           "documentId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         }
       },
@@ -7547,9 +7754,7 @@
           "amount": {
             "type": "number",
             "minimum": 0,
-            "exclusiveMinimum": false,
             "maximum": 10000000000000,
-            "exclusiveMaximum": false,
             "nullable": true
           },
           "occurredOn": {
@@ -7562,23 +7767,24 @@
             "maxLength": 1000
           },
           "counterparty": {
+            "default": "",
             "type": "string",
-            "maxLength": 200,
-            "default": ""
+            "maxLength": 200
           },
           "evidenceQuality": {
+            "default": "self_reported",
             "type": "string",
             "enum": [
               "self_reported",
               "documented",
               "independently_verified",
               "estimated"
-            ],
-            "default": "self_reported"
+            ]
           },
           "documentId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           }
         },
@@ -7611,34 +7817,32 @@
           "score": {
             "type": "integer",
             "minimum": 1,
-            "exclusiveMinimum": false,
-            "maximum": 5,
-            "exclusiveMaximum": false
+            "maximum": 5
           },
           "design": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "implementation": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "experience": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "outputs": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "outcomes": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           }
         },
         "required": [
@@ -7668,9 +7872,9 @@
         "type": "object",
         "properties": {
           "note": {
+            "default": "",
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           }
         }
       },
@@ -7679,12 +7883,13 @@
         "properties": {
           "smmeOrganisationId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "tiers": {
-            "type": "array",
             "minItems": 1,
             "maxItems": 2,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -7699,12 +7904,10 @@
             "maxLength": 1000
           },
           "durationDays": {
+            "default": 90,
             "type": "integer",
             "minimum": 7,
-            "exclusiveMinimum": false,
-            "maximum": 365,
-            "exclusiveMaximum": false,
-            "default": 90
+            "maximum": 365
           }
         },
         "required": [
@@ -7724,14 +7927,14 @@
             ]
           },
           "note": {
+            "default": "",
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           },
           "tiers": {
-            "type": "array",
             "minItems": 1,
             "maxItems": 2,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -7743,9 +7946,7 @@
           "durationDays": {
             "type": "integer",
             "minimum": 7,
-            "exclusiveMinimum": false,
-            "maximum": 365,
-            "exclusiveMaximum": false
+            "maximum": 365
           }
         },
         "required": [
@@ -7756,8 +7957,9 @@
         "type": "object",
         "properties": {
           "kinds": {
-            "type": "array",
+            "default": [],
             "maxItems": 8,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -7770,45 +7972,44 @@
                 "industry_association",
                 "technology_partner"
               ]
-            },
-            "default": []
+            }
           },
           "services": {
-            "type": "array",
+            "default": [],
             "maxItems": 40,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 60
-            },
-            "default": []
+            }
           },
           "regions": {
-            "type": "array",
+            "default": [],
             "maxItems": 40,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 60
-            },
-            "default": []
+            }
           },
           "specialisations": {
+            "default": "",
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           },
           "description": {
+            "default": "",
             "type": "string",
-            "maxLength": 3000,
-            "default": ""
+            "maxLength": 3000
           },
           "fees": {
+            "default": "",
             "type": "string",
-            "maxLength": 500,
-            "default": ""
+            "maxLength": 500
           },
           "accepting": {
-            "type": "boolean",
-            "default": true
+            "default": true,
+            "type": "boolean"
           }
         }
       },
@@ -7816,8 +8017,9 @@
         "type": "object",
         "properties": {
           "fundingTypes": {
-            "type": "array",
+            "default": [],
             "maxItems": 9,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -7831,88 +8033,79 @@
                 "industry_specific",
                 "government"
               ]
-            },
-            "default": []
+            }
           },
           "minAmount": {
             "type": "number",
             "minimum": 0,
-            "exclusiveMinimum": false,
             "maximum": 1000000000000,
-            "exclusiveMaximum": false,
             "nullable": true
           },
           "maxAmount": {
             "type": "number",
             "minimum": 0,
-            "exclusiveMinimum": false,
             "maximum": 1000000000000,
-            "exclusiveMaximum": false,
             "nullable": true
           },
           "sectors": {
-            "type": "array",
+            "default": [],
             "maxItems": 40,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 60
-            },
-            "default": []
+            }
           },
           "regions": {
-            "type": "array",
+            "default": [],
             "maxItems": 40,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 60
-            },
-            "default": []
+            }
           },
           "description": {
+            "default": "",
             "type": "string",
-            "maxLength": 3000,
-            "default": ""
+            "maxLength": 3000
           },
           "readinessGuidance": {
+            "default": "",
             "type": "string",
-            "maxLength": 6000,
-            "default": ""
+            "maxLength": 6000
           }
         }
       },
       "RequestDto": {
         "type": "object",
         "properties": {
-          "partnerOrganisationId": {
+          "scope": {
             "type": "string",
-            "format": "uuid"
+            "enum": [
+              "organisation",
+              "personal"
+            ]
           },
-          "services": {
-            "type": "array",
-            "maxItems": 40,
-            "items": {
-              "type": "string",
-              "maxLength": 60
-            },
-            "default": []
+          "kind": {
+            "type": "string",
+            "enum": [
+              "correction",
+              "objection",
+              "deletion",
+              "other"
+            ]
           },
-          "message": {
+          "details": {
             "type": "string",
             "minLength": 10,
-            "maxLength": 2000
-          },
-          "shareConfidential": {
-            "type": "boolean",
-            "default": false
-          },
-          "consent": {
-            "type": "boolean"
+            "maxLength": 4000
           }
         },
         "required": [
-          "partnerOrganisationId",
-          "message",
-          "consent"
+          "scope",
+          "kind",
+          "details"
         ]
       },
       "ReferralDto": {
@@ -7920,16 +8113,18 @@
         "properties": {
           "opportunityId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "smmeOrganisationId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "note": {
+            "default": "",
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           }
         },
         "required": [
@@ -7948,12 +8143,12 @@
             ]
           },
           "shareConfidential": {
-            "type": "boolean",
-            "default": false
+            "default": false,
+            "type": "boolean"
           },
           "consent": {
-            "type": "boolean",
-            "default": false
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -7971,9 +8166,9 @@
             ]
           },
           "response": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           }
         },
         "required": [
@@ -8023,12 +8218,10 @@
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "hours": {
+            "default": 1,
             "type": "number",
             "minimum": 0,
-            "exclusiveMinimum": false,
-            "maximum": 1000,
-            "exclusiveMaximum": false,
-            "default": 1
+            "maximum": 1000
           },
           "description": {
             "type": "string",
@@ -8038,6 +8231,7 @@
           "planItemId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           }
         },
@@ -8062,14 +8256,14 @@
             "maxLength": 4000
           },
           "nextSteps": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           },
           "concerns": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           }
         },
         "required": [
@@ -8090,12 +8284,13 @@
           },
           "publishAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
           },
           "note": {
+            "default": "",
             "type": "string",
-            "maxLength": 2000,
-            "default": ""
+            "maxLength": 2000
           }
         },
         "required": [
@@ -8141,24 +8336,80 @@
         "properties": {
           "amount": {
             "type": "number",
-            "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 1000000000000,
-            "exclusiveMaximum": false
+            "minimum": 0
           },
           "paidOn": {
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "reference": {
+            "default": "",
             "type": "string",
-            "maxLength": 120,
-            "default": ""
+            "maxLength": 120
           }
         },
         "required": [
           "amount",
           "paidOn"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "note": {
+            "default": "",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "documentIds": {
+            "default": [],
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "evidenceQuality": {
+            "type": "string",
+            "enum": [
+              "self_reported",
+              "documented",
+              "independently_verified",
+              "estimated"
+            ]
+          }
+        },
+        "required": [
+          "level"
+        ]
+      },
+      "EraseDto": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000
+          },
+          "confirm": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "response",
+          "confirm"
         ]
       },
       "RegisterDto": {
@@ -8194,7 +8445,9 @@
             "maxLength": 60
           },
           "countryCode": {
-            "type": "string"
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
           },
           "regionCode": {
             "type": "string",
@@ -8208,8 +8461,8 @@
           },
           "website": {
             "type": "string",
-            "format": "uri",
-            "maxLength": 300
+            "maxLength": 300,
+            "format": "uri"
           }
         },
         "required": [
@@ -8223,7 +8476,8 @@
         "properties": {
           "email": {
             "type": "string",
-            "format": "email"
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
           },
           "roleKey": {
             "type": "string",
@@ -8267,12 +8521,13 @@
         "properties": {
           "recipientOrganisationId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "tiers": {
-            "type": "array",
             "minItems": 1,
             "maxItems": 3,
+            "type": "array",
             "items": {
               "type": "string",
               "enum": [
@@ -8288,31 +8543,33 @@
             "maxLength": 300
           },
           "lawfulBasis": {
+            "default": "consent",
             "type": "string",
             "enum": [
               "consent",
               "contract",
               "legitimate_interest"
-            ],
-            "default": "consent"
+            ]
           },
           "sourceType": {
+            "default": "direct",
             "type": "string",
             "enum": [
               "application",
               "enrolment",
               "engagement",
               "direct"
-            ],
-            "default": "direct"
+            ]
           },
           "sourceId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "expiresAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
         "required": [
@@ -8342,6 +8599,7 @@
                 "evidenceDocumentId": {
                   "type": "string",
                   "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                   "nullable": true
                 }
               },
@@ -8366,19 +8624,18 @@
             }
           },
           "documentIds": {
-            "type": "array",
             "maxItems": 30,
+            "type": "array",
             "items": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
           "requestedAmount": {
             "type": "number",
             "minimum": 0,
-            "exclusiveMinimum": false,
             "maximum": 1000000000000,
-            "exclusiveMaximum": false,
             "nullable": true
           }
         }
@@ -8387,7 +8644,10 @@
         "type": "object",
         "properties": {
           "consent": {
-            "type": "boolean"
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [
@@ -8420,8 +8680,8 @@
             "maxLength": 2000
           },
           "dimensionKeys": {
-            "type": "array",
             "maxItems": 8,
+            "type": "array",
             "items": {
               "type": "string",
               "maxLength": 40
@@ -8467,9 +8727,7 @@
           "gapThreshold": {
             "type": "number",
             "minimum": 1,
-            "exclusiveMinimum": false,
-            "maximum": 5,
-            "exclusiveMaximum": false
+            "maximum": 5
           }
         }
       },
@@ -8520,10 +8778,11 @@
           },
           "help": {
             "type": "string",
-            "maxLength": 1500,
-            "default": ""
+            "maxLength": 1500
           },
           "options": {
+            "minItems": 5,
+            "maxItems": 5,
             "type": "array",
             "items": {
               "type": "string",
@@ -8533,23 +8792,18 @@
           },
           "evidenceGuidance": {
             "type": "string",
-            "maxLength": 1500,
-            "default": ""
+            "maxLength": 1500
           },
           "evidenceFromLevel": {
             "type": "integer",
             "minimum": 1,
-            "exclusiveMinimum": false,
             "maximum": 5,
-            "exclusiveMaximum": false,
-            "nullable": true,
-            "default": null
+            "nullable": true
           },
           "suggestedIntervention": {
             "type": "string",
             "maxLength": 60,
-            "nullable": true,
-            "default": null
+            "nullable": true
           }
         }
       },
@@ -8577,14 +8831,14 @@
             ]
           },
           "round": {
+            "default": "baseline",
             "type": "string",
             "enum": [
               "baseline",
               "progress",
               "completion",
               "follow_up"
-            ],
-            "default": "baseline"
+            ]
           },
           "consent": {
             "type": "boolean"
@@ -8594,63 +8848,25 @@
           "kind"
         ]
       },
-      "AnswerDto": {
-        "type": "object",
-        "properties": {
-          "level": {
-            "type": "integer",
-            "minimum": 1,
-            "exclusiveMinimum": false,
-            "maximum": 5,
-            "exclusiveMaximum": false
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 2000,
-            "default": ""
-          },
-          "documentIds": {
-            "type": "array",
-            "maxItems": 10,
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "default": []
-          },
-          "evidenceQuality": {
-            "type": "string",
-            "enum": [
-              "self_reported",
-              "documented",
-              "independently_verified",
-              "estimated"
-            ]
-          }
-        },
-        "required": [
-          "level"
-        ]
-      },
       "CompleteDto": {
         "type": "object",
         "properties": {
           "adjustments": {
-            "type": "array",
+            "default": [],
             "maxItems": 20,
+            "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "dimensionId": {
                   "type": "string",
-                  "format": "uuid"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
                 "score": {
                   "type": "number",
                   "minimum": 1,
-                  "exclusiveMinimum": false,
-                  "maximum": 5,
-                  "exclusiveMaximum": false
+                  "maximum": 5
                 },
                 "rationale": {
                   "type": "string",
@@ -8663,8 +8879,7 @@
                 "score",
                 "rationale"
               ]
-            },
-            "default": []
+            }
           }
         }
       },
@@ -8674,8 +8889,9 @@
           "dimensionId": {
             "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "default": null
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "default": null,
+            "nullable": true
           },
           "message": {
             "type": "string",
@@ -8705,9 +8921,7 @@
           "newScore": {
             "type": "number",
             "minimum": 1,
-            "exclusiveMinimum": false,
-            "maximum": 5,
-            "exclusiveMaximum": false
+            "maximum": 5
           }
         },
         "required": [
@@ -8721,6 +8935,7 @@
           "dimensionId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
           "gap": {
@@ -8741,26 +8956,28 @@
           "providerOrganisationId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
           "opportunityId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
           "priority": {
+            "default": "medium",
             "type": "string",
             "enum": [
               "high",
               "medium",
               "low"
-            ],
-            "default": "medium"
+            ]
           },
           "responsible": {
+            "default": "",
             "type": "string",
-            "maxLength": 200,
-            "default": ""
+            "maxLength": 200
           },
           "targetDate": {
             "type": "string",
@@ -8768,14 +8985,14 @@
             "nullable": true
           },
           "expectedOutcome": {
+            "default": "",
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           },
           "progressIndicator": {
+            "default": "",
             "type": "string",
-            "maxLength": 500,
-            "default": ""
+            "maxLength": 500
           }
         },
         "required": [
@@ -8789,6 +9006,7 @@
           "dimensionId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
           "gap": {
@@ -8809,11 +9027,13 @@
           "providerOrganisationId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
           "opportunityId": {
             "type": "string",
             "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
           },
           "priority": {
@@ -8822,13 +9042,11 @@
               "high",
               "medium",
               "low"
-            ],
-            "default": "medium"
+            ]
           },
           "responsible": {
             "type": "string",
-            "maxLength": 200,
-            "default": ""
+            "maxLength": 200
           },
           "targetDate": {
             "type": "string",
@@ -8837,13 +9055,11 @@
           },
           "expectedOutcome": {
             "type": "string",
-            "maxLength": 1000,
-            "default": ""
+            "maxLength": 1000
           },
           "progressIndicator": {
             "type": "string",
-            "maxLength": 500,
-            "default": ""
+            "maxLength": 500
           },
           "status": {
             "type": "string",
@@ -8865,7 +9081,8 @@
               "self_reported",
               "documented",
               "independently_verified",
-              "estimated"
+              "estimated",
+              null
             ],
             "nullable": true
           }

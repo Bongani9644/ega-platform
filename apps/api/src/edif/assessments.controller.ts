@@ -9,6 +9,7 @@ import { DATABASE, type Database, type Queryable } from '../database/database';
 import { withContext, type RequestContext } from '../database/request-context';
 import { loadFramework } from './framework.controller';
 import { bandLevel, overallScore, scoreDimension, type Answer, type EvidenceQuality } from './scoring';
+import { patchSchema } from '../common/patch-schema';
 
 const Start = z.object({
   kind: z.enum(['self', 'independent']),
@@ -64,7 +65,7 @@ const PlanItem = z.object({
   progressIndicator: z.string().trim().max(500).default(''),
 });
 class PlanItemDto extends createZodDto(PlanItem) {}
-const PlanItemUpdate = PlanItem.partial().extend({
+const PlanItemUpdate = patchSchema(PlanItem).extend({
   status: z.enum(['proposed', 'not_started', 'in_progress', 'done', 'dropped']).optional(),
   progressNote: z.string().trim().max(2000).optional(),
   outcomeEvidence: z.enum(['self_reported', 'documented', 'independently_verified', 'estimated']).nullable().optional(),

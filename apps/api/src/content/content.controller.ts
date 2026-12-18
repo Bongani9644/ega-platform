@@ -15,6 +15,7 @@ import { withContext, type RequestContext } from '../database/request-context';
 import { cleanFileName, detectFileType, MAX_UPLOAD_BYTES } from '../documents/file-types';
 import { SCANNER_PORT, type ScannerPort } from '../documents/scanner.port';
 import { STORAGE_PORT, type StoragePort } from '../documents/storage.port';
+import { patchSchema } from '../common/patch-schema';
 
 export const RESEARCH_KINDS = ['report', 'insight', 'policy_commentary'] as const;
 export const MEDIA_KINDS = ['article', 'interview', 'podcast', 'video', 'news', 'case_study', 'success_story', 'announcement'] as const;
@@ -39,7 +40,7 @@ const Fields = z.object({
   slug: z.string().trim().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lower-case letters, numbers and hyphens.').max(120).optional(),
 });
 class CreateDto extends createZodDto(Fields) {}
-const Update = Fields.partial().extend({ correctionNote: z.string().trim().min(10).max(1000).optional() });
+const Update = patchSchema(Fields).extend({ correctionNote: z.string().trim().min(10).max(1000).optional() });
 class UpdateDto extends createZodDto(Update) {}
 
 const Review = z.object({

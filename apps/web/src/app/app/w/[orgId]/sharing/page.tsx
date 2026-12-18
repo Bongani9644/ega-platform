@@ -11,7 +11,7 @@ import { setResearchConsent } from '@/app/app/content-actions';
 export const metadata = { title: 'Sharing and access' };
 
 type GivenGrant = Grant & { recipientName: string | null };
-interface Access { occurredAt: string; viewerName: string | null; tier: Tier; resource: string; purpose: string | null }
+interface Access { occurredAt: string; firstAt: string; views: number; viewerName: string | null; tier: Tier; resource: string; purpose: string | null }
 
 export default async function Sharing({ params, searchParams }: { params: Promise<{ orgId: string }>; searchParams: Promise<{ q?: string }> }) {
   const { orgId } = await params;
@@ -207,13 +207,13 @@ export default async function Sharing({ params, searchParams }: { params: Promis
           {log.length ? (
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Level</th></tr></thead>
+                <thead><tr><th scope="col">Last time</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Level</th></tr></thead>
                 <tbody>
                   {log.map((l, i) => (
                     <tr key={i}>
                       <td style={{ whiteSpace: 'nowrap' }}>{formatDateTime(l.occurredAt)}</td>
                       <td className="strong">{l.viewerName ?? 'Organisation'}</td>
-                      <td>{l.resource === 'passport' ? 'Viewed your Business Passport' : 'Downloaded a document'}</td>
+                      <td>{l.resource === 'passport' ? 'Viewed your Business Passport' : 'Downloaded a document'}{l.views > 1 ? <span className="muted small"> · {l.views} times that day, first at {new Date(l.firstAt).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg' })}</span> : null}</td>
                       <td><TierBadge tier={l.tier} /></td>
                     </tr>
                   ))}

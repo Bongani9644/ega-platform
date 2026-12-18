@@ -45,7 +45,7 @@ class RequestDto extends createZodDto(z.object({
   services: codes.default([]),
   message: z.string().trim().min(10).max(2000),
   shareConfidential: z.boolean().default(false),
-  consent: z.literal(true, { errorMap: () => ({ message: 'Agree to share your Business Passport with this partner for the engagement.' }) }),
+  consent: z.literal(true, { message: 'Agree to share your Business Passport with this partner for the engagement.' }),
 })) {}
 
 class ReferralDto extends createZodDto(z.object({

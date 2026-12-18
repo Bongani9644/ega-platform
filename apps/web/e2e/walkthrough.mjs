@@ -126,7 +126,8 @@ try {
 
   const colleague = await newPage();
   await signIn(colleague, { email: `colleague-${run}@smme.test`, name: 'Sipho Colleague', returnTo: `/invitations/accept?token=${inviteToken}` });
-  await colleague.click('button:has-text("Accept invitation")');
+  await colleague.waitForLoadState('networkidle');
+  await colleague.click('button:has-text(\"Accept invitation\")');
   await colleague.waitForURL(new RegExp(`/app/w/${smmeId}`), { waitUntil: 'commit' });
   await colleague.goto(`${smmeBase}/sharing`);
   await expectText(colleague, 'Only owners can grant');
@@ -136,7 +137,8 @@ try {
   const admin = await newPage();
   await signIn(admin, { email: 'admin@ega.test', name: 'First Administrator', otp: true, returnTo: `/invitations/accept?token=${adminToken}` });
   if (adminToken) {
-    await admin.click('button:has-text("Accept invitation")');
+    await admin.waitForLoadState('networkidle');
+  await admin.click('button:has-text(\"Accept invitation\")');
     await admin.waitForURL(/\/app\/w\//, { waitUntil: 'commit' });
   }
   await admin.goto(`${WEB}/app`);
@@ -323,7 +325,8 @@ try {
   const qlToken = (await admin.locator('[role=status]').innerText()).match(/token=([A-Za-z0-9_-]+)/)?.[1];
   const ql = await newPage();
   await signIn(ql, { email: `quality.lead-${run}@ega.test`, name: 'Quality Lead', otp: true, returnTo: `/invitations/accept?token=${qlToken}` });
-  await ql.click('button:has-text("Accept invitation")');
+  await ql.waitForLoadState('networkidle');
+  await ql.click('button:has-text(\"Accept invitation\")');
   await ql.waitForURL(/\/app\/w\//, { waitUntil: 'commit' });
   await ql.goto(`${egaBase}/edif-framework`);
   if (await ql.locator('#pubnote').count()) {
@@ -743,6 +746,44 @@ try {
   await expectText(smme, 'Paid out so far');
   await shot(smme, '50-smme-funding-status');
   step('a funder publishes funding; the business applies for R450 000; the funder records R400 000 approved and R250 000 paid, kept apart');
+
+  // ------------------------------------------------------------------ privacy and data
+  const csp = (await smme.goto(`${smmeBase}/privacy`)).headers()['content-security-policy'] ?? '';
+  if (!csp.includes("frame-ancestors 'none'") || !csp.includes('form-action')) throw new Error('signed-in pages lack the content security policy');
+  const exp = await Promise.all([smme.waitForEvent('download'), smme.click(`a:has-text("Everything about Sample Steelworks")`)]);
+  if (!(await exp[0].suggestedFilename()).endsWith('.json')) throw new Error('organisation export is not JSON');
+  await smme.selectOption('#pv-kind', 'correction');
+  await smme.fill('#pv-det', 'Our trading address changed in November; please correct the verification record.');
+  await smme.click('button:has-text("Send to EGA")');
+  await expectText(smme, 'Sent to EGA');
+  await admin.goto(egaBase);
+  await admin.click('nav a:has-text("Privacy requests")');
+  const pr = admin.locator('article', { hasText: 'Our trading address changed' });
+  await pr.locator('textarea[name=response]').fill('We updated the verification record with your new address.');
+  await shot(admin, '51-privacy-requests');
+  await pr.locator('button:has-text("Completed")').click();
+  await expectText(admin, 'No open requests');
+  await smme.reload();
+  await expectText(smme, 'We updated the verification record with your new address.');
+  await shot(smme, '52-privacy-and-data');
+  step('a business downloads its data and asks for a correction; the Information Officer answers within the platform');
+
+  await colleague.goto(`${smmeBase}/privacy`);
+  await colleague.selectOption('#pv-kind', 'deletion');
+  await colleague.fill('#pv-det', 'I have left the business. Please delete my account.');
+  await colleague.click('button:has-text("Send to EGA")');
+  await expectText(colleague, 'Sent to EGA');
+  await admin.goto(`${egaBase}/privacy-requests`);
+  const del = admin.locator('article', { hasText: 'I have left the business' });
+  await del.locator('summary:has-text("Erase")').click();
+  await del.locator('input[name=confirm]').check();
+  await del.locator('button:has-text("Erase now")').click();
+  await del.waitFor({ state: 'detached', timeout: 15000 });
+  await admin.goto(`${egaBase}/privacy-requests?status=all`);
+  await admin.locator('article', { hasText: 'I have left the business' }).getByText('Completed').first().waitFor();
+  await colleague.goto(smmeBase);
+  await expectText(colleague, 'not a member');
+  step('a person\'s account is erased on request; they lose access at once');
 
   // ------------------------------------------------------------------ switching workspaces
   await smme.goto(`${WEB}/app/new-organisation`);

@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0009)
+# Data dictionary (migrations 0001–0010)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -61,3 +61,10 @@
 | `apply.application.requested_amount` | The amount asked for on a funding application | Business, while drafting |
 | `funding.decision`, `funding.disbursement` | Approved amount for a successful funding application, and each payment made | Funder only; payments never above the approval |
 | `funding.referral` | A suggestion that a business apply for a funding opportunity | EGA, or a partner in an active engagement with the business |
+| `privacy.request` | A request to correct, stop using (objection) or delete data, for the organisation or the requester personally: details, status, due date (30 days), written answer, who handled it | Requester and EGA privacy staff only; received → being handled → completed or declined; final once answered, and an answer of at least 10 characters is required to close |
+| `org.organisation.closed_at` | When an organisation's data was erased on request | Set only by `privacy.erase_organisation`; a closed organisation keeps a placeholder name so audit history still reads correctly |
+
+### Erasure functions
+* `privacy.erase_organisation(request)` withdraws all sharing (grants, access requests, engagements), deletes profiles, saved items, Passport answers and documents (returning the file keys so the API removes the files), clears application answers and notes, removes notifications, invitations and members, and renames the organisation "Closed organisation …". Audit records stay; they hold no Passport content.
+* `privacy.erase_person(request)` removes a person from every organisation and anonymises their account. It refuses if they are the last manager of an organisation, so a business is never left with nobody in charge.
+

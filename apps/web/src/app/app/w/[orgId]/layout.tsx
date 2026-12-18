@@ -12,6 +12,7 @@ function navFor(type: OrgType, base: string) {
     { href: `${base}/team`, label: 'Team' },
     { href: `${base}/organisation`, label: 'Organisation' },
     { href: `${base}/activity`, label: 'Activity log' },
+    { href: `${base}/privacy`, label: 'Privacy and data' },
   ];
   if (type === 'smme')
     return [
@@ -38,6 +39,7 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/engagements`, label: 'Engagements' },
       { href: `${base}/content`, label: 'Research and media' },
       { href: `${base}/research`, label: 'Research analytics' },
+      { href: `${base}/privacy-requests`, label: 'Privacy requests' },
       ...common,
     ];
   return [

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { allow, clientAddress } from '@/lib/rate-limit';
 import * as client from 'openid-client';
 import { oidc, redirectUri, safeReturnTo } from '@/lib/oidc';
 import { config } from '@/lib/config';
@@ -12,6 +13,8 @@ import { PENDING_COOKIE, sealPending } from '@/lib/pending-login';
  *   ?reauth=1            sign in again, for example to use two-step verification
  */
 export async function GET(request: NextRequest) {
+  const limit = allow(`login:${clientAddress(request.headers)}`, 30, 60_000);
+  if (!limit.ok) return new NextResponse('Too many sign-in attempts. Please wait a minute and try again.', { status: 429, headers: { 'Retry-After': String(limit.retryAfter), 'Content-Type': 'text/plain; charset=utf-8' } });
   const params = request.nextUrl.searchParams;
   const oidcConfig = await oidc();
   const verifier = client.randomPKCECodeVerifier();

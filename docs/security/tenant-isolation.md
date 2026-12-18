@@ -61,11 +61,26 @@
 * Sessions and reports can be written only by the partner of an active engagement; reviews only by the business, once, after completion.
 * Funding approvals and payments are recorded only by the funder that owns the opportunity, only for successful applications, and payments never exceed the approval (enforced by trigger).
 
+## Privacy requests (POPIA and GDPR)
+* Any business owner or administrator can download everything the platform holds about their organisation (JSON), and any person can download what it holds about them personally. Downloads are limited to 10 an hour and are recorded in the audit log.
+* Requests to correct, object or delete go to EGA's privacy staff (Information Officer role or super administrator), with a 30-day due date; the requester sees the written answer.
+* Erasure is done only by EGA privacy staff, after a confirmation, through the database functions in the `privacy` schema. The requester is emailed before their address is removed. Document files are deleted from storage after the database change commits; any that cannot be deleted are reported for manual removal.
+
 ## Web app
-Tokens stay on the server (ADR-13). Pages send security headers (no framing, nosniff, strict referrer policy). Sign-out is a POST that also ends the identity provider session.
+Tokens stay on the server (ADR-13). Sign-out is a POST that also ends the identity provider session. Every page sends a Content Security Policy (scripts, styles and connections only from the site itself; frames only from YouTube's privacy mode, Vimeo, Spotify and SoundCloud; forms post only to the site and the identity provider), plus no framing, nosniff, a strict referrer policy and cross-origin isolation of the window; HSTS when served over HTTPS.
+
+## API hardening
+* Every route needs a signed-in user except a fixed list of public routes; `security.spec.ts` fails if a new route becomes public by accident.
+* Responses carry `Content-Security-Policy: default-src 'none'`, no framing, nosniff, no referrer, `Cache-Control: no-store` (except public content) and HSTS outside development.
+* Rate limits: 600 requests a minute per signed-in person, 120 a minute per address for anonymous calls, tighter limits on downloads and searches; over the limit the API answers 429 with Retry-After. The web app limits sign-in starts to 30 a minute per address. Repeated wrong passwords are handled by Keycloak's brute-force protection, which is on in the realm. Rate limiting cannot be turned off in staging or production.
+* Dependency audit (`pnpm audit --prod`) is clean; zod was upgraded to 4.x for this.
+* Backups: see `docs/runbook/backup-and-restore.md`.
 
 ## Tested
-`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`, `edif.spec.ts`, `programmes.spec.ts` (partner and business isolation, verification rights, suppression of small groups), `suppliers.spec.ts` (what search can and cannot reveal, request rules), `content.spec.ts` (editorial rules, public visibility, research consent and suppression), `support.spec.ts` (engagement consent and isolation, funding rules); and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
+`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`, `edif.spec.ts`, `programmes.spec.ts` (partner and business isolation, verification rights, suppression of small groups), `suppliers.spec.ts` (what search can and cannot reveal, request rules), `content.spec.ts` (editorial rules, public visibility, research consent and suppression), `support.spec.ts` (engagement consent and isolation, funding rules), `privacy.spec.ts` (downloads, requests, erasure), `security.spec.ts` (route sweep, headers, rate limits); and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
 
-## Not yet in place
-Rate limiting, data subject request workflows, field encryption for confidential-tier data and the security headers on the web app arrive with the modules that need them (plan Sections 12 and 16).
+## Not yet in place, and known limits
+* Field-level encryption for confidential-tier data: the database and storage must be encrypted at rest by the hosting provider (to choose with hosting).
+* The rate-limit counters are held in each API instance's memory. With more than one instance, limits apply per instance; move the counter to Redis when scaling out.
+* The web pages' policy allows inline styles and Next.js's inline start-up scripts (`'unsafe-inline'`); a nonce-based policy is a later improvement. The risk is limited because no user text is ever rendered as HTML.
+* An independent penetration test should be done on the hosted test server before launch.

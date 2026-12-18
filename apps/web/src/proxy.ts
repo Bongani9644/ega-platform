@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy } from '@/lib/csp';
 import { refreshSession } from '@/lib/oidc';
 import { clearSession, cookieOptions, readSession, sealSession, SESSION_COOKIE_NAMES, sessionChunks } from '@/lib/session';
 
@@ -7,6 +8,12 @@ import { clearSession, cookieOptions, readSession, sealSession, SESSION_COOKIE_N
  * the access token shortly before it expires, so pages and actions always have a valid one.
  */
 export async function proxy(request: NextRequest) {
+  const res = await handle(request);
+  res.headers.set('Content-Security-Policy', contentSecurityPolicy({ dev: process.env.NODE_ENV !== 'production', identityProvider: process.env.OIDC_ISSUER }));
+  return res;
+}
+
+async function handle(request: NextRequest) {
   const path = request.nextUrl.pathname + request.nextUrl.search;
   const headers = new Headers(request.headers);
   headers.set('x-ega-path', path);

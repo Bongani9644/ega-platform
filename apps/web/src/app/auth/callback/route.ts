@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { allow, clientAddress } from '@/lib/rate-limit';
 import * as client from 'openid-client';
 import { config } from '@/lib/config';
 import { oidc, sessionFromTokens } from '@/lib/oidc';
@@ -7,6 +8,8 @@ import { writeSession } from '@/lib/session';
 
 /** Completes sign-in: checks state, nonce and PKCE, then stores the tokens in the encrypted session cookie. */
 export async function GET(request: NextRequest) {
+  const limit = allow(`callback:${clientAddress(request.headers)}`, 30, 60_000);
+  if (!limit.ok) return new NextResponse('Too many sign-in attempts. Please wait a minute and try again.', { status: 429, headers: { 'Retry-After': String(limit.retryAfter), 'Content-Type': 'text/plain; charset=utf-8' } });
   const pending = await unsealPending(request.cookies.get(PENDING_COOKIE)?.value);
   const fail = (reason: string) => {
     const res = NextResponse.redirect(`${config.appUrl}/sign-in?error=${reason}`);
