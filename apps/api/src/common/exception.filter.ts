@@ -28,6 +28,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
         return res.status(exception.getStatus()).json(body);
       }
       const message = typeof body === 'string' ? body : ((body as { message?: string }).message ?? exception.message);
+      if (exception.getStatus() === HttpStatus.PAYLOAD_TOO_LARGE) {
+        return res.status(413).json({ error: { code: 'file_too_large', message: 'Files can be up to 15 MB.' } });
+      }
       const code = exception.getStatus() === 404 ? 'not_found' : 'http_error';
       return res.status(exception.getStatus()).json({ error: { code, message: String(message) } });
     }

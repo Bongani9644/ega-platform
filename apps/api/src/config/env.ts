@@ -20,6 +20,12 @@ const EnvSchema = z
       .transform((v) => v === 'true'),
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+    /** none: uploads refused. local: files on disk, development only. Cloud storage arrives with the hosting decision (OD-1). */
+    STORAGE_DRIVER: z.enum(['none', 'local']).default('none'),
+    STORAGE_LOCAL_DIR: z.string().default('.data/documents'),
+    /** ClamAV daemon for scanning uploads. Without it, documents stay private to their owner. */
+    CLAMAV_HOST: z.string().optional(),
+    CLAMAV_PORT: z.coerce.number().int().positive().default(3310),
   })
   .superRefine((env, ctx) => {
     if (env.AUTH_MODE === 'test' && env.NODE_ENV !== 'test') {
@@ -30,6 +36,9 @@ const EnvSchema = z
     }
     if (env.NODE_ENV === 'production' && !env.REQUIRE_MFA_FOR_ORGS) {
       ctx.addIssue({ code: 'custom', path: ['REQUIRE_MFA_FOR_ORGS'], message: 'MFA cannot be switched off in production' });
+    }
+    if (env.STORAGE_DRIVER === 'local' && (env.NODE_ENV === 'staging' || env.NODE_ENV === 'production')) {
+      ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'Local disk storage is for development only' });
     }
     if (env.NODE_ENV !== 'test' && !env.DATABASE_URL) {
       ctx.addIssue({ code: 'custom', path: ['DATABASE_URL'], message: 'DATABASE_URL is required' });

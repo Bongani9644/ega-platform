@@ -36,6 +36,10 @@ jobs:
           TEST_DATABASE_URL: postgresql://ega:ci-only@localhost:5432/postgres
       - name: Build
         run: pnpm --filter @ega/api build
+      - name: Web app type check and build
+        run: |
+          pnpm --filter @ega/web typecheck
+          pnpm --filter @ega/web build
       - name: API contract is up to date
         run: |
           pnpm --filter @ega/api openapi

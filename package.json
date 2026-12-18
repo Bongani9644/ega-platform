@@ -12,6 +12,7 @@
     "db:migrate": "pnpm --filter @ega/api db:migrate",
     "db:bootstrap": "pnpm --filter @ega/api db:bootstrap",
     "db:seed-demo": "pnpm --filter @ega/api db:seed-demo",
-    "dev:api": "pnpm --filter @ega/api dev"
+    "dev:api": "pnpm --filter @ega/api dev",
+    "dev:web": "pnpm --filter @ega/web dev"
   }
 }

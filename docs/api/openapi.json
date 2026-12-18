@@ -792,6 +792,448 @@
           "Audit"
         ]
       }
+    },
+    "/v1/passport": {
+      "get": {
+        "operationId": "PassportController_own",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "as",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "platform",
+                "shared",
+                "confidential"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your organisation's Business Passport. ?as=public|platform|shared previews what others would see.",
+        "tags": [
+          "Business Passport"
+        ]
+      }
+    },
+    "/v1/passport/sections/{sectionKey}": {
+      "put": {
+        "operationId": "PassportController_save",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save fields in one Passport section: value, who can see it, and the supporting document.",
+        "tags": [
+          "Business Passport"
+        ]
+      }
+    },
+    "/v1/organisations/{orgId}/passport": {
+      "get": {
+        "operationId": "PassportController_viewOther",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Another organisation's Passport, limited to what it shares with you. Views of shared and confidential data are logged for the SMME.",
+        "tags": [
+          "Business Passport"
+        ]
+      }
+    },
+    "/v1/passports/shared-with-us": {
+      "get": {
+        "operationId": "PassportController_sharedWithUs",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "SMMEs that currently share their Passport with this organisation.",
+        "tags": [
+          "Business Passport"
+        ]
+      }
+    },
+    "/v1/directory/organisations": {
+      "get": {
+        "operationId": "PassportController_directory",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "default": "",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verified corporates, partners and funders, so an SMME can choose who to share with.",
+        "tags": [
+          "Business Passport"
+        ]
+      }
+    },
+    "/v1/documents": {
+      "get": {
+        "operationId": "DocumentsController_list",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The organisation's documents (newest first), with the categories that apply to it.",
+        "tags": [
+          "Documents"
+        ]
+      },
+      "post": {
+        "operationId": "DocumentsController_upload",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "categoryKey": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string"
+                  },
+                  "expiresOn": {
+                    "type": "string"
+                  },
+                  "supersedesId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file",
+                  "categoryKey"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a document (PDF, PNG, JPG, DOCX or XLSX, up to 15 MB). It is scanned for malware before it is stored.",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/documents/{id}": {
+      "patch": {
+        "operationId": "DocumentsController_update",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a document, change who can see it, or set its expiry date.",
+        "tags": [
+          "Documents"
+        ]
+      },
+      "delete": {
+        "operationId": "DocumentsController_remove",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a document from the Passport. Other organisations lose access immediately.",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/documents/{id}/verification": {
+      "post": {
+        "operationId": "DocumentsController_requestVerification",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask EGA to verify a document.",
+        "tags": [
+          "Documents"
+        ]
+      }
+    },
+    "/v1/documents/{id}/download": {
+      "get": {
+        "operationId": "DocumentsController_download",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download a document: your own, or one an SMME shares with you (logged for the SMME).",
+        "tags": [
+          "Documents"
+        ]
+      }
     }
   },
   "info": {
@@ -871,43 +1313,24 @@
       "UpdateDto": {
         "type": "object",
         "properties": {
-          "legalName": {
+          "title": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 200
+            "maxLength": 150
           },
-          "tradingName": {
+          "tier": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 200
+            "enum": [
+              "public",
+              "platform",
+              "shared",
+              "confidential"
+            ]
           },
-          "legalStructure": {
+          "expiresOn": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "registrationNumber": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "regionCode": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 10
-          },
-          "industryCode": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40
-          },
-          "website": {
-            "type": "string",
-            "format": "uri",
-            "maxLength": 300
-          },
-          "isDiscoverable": {
-            "type": "boolean"
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
           }
         }
       },
@@ -1034,6 +1457,40 @@
         "required": [
           "decision",
           "reason"
+        ]
+      },
+      "SaveSectionDto": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "platform",
+                    "shared",
+                    "confidential"
+                  ]
+                },
+                "evidenceDocumentId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "fields"
         ]
       }
     }

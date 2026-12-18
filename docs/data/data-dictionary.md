@@ -1,4 +1,4 @@
-# Data dictionary — foundation (migrations 0001–0002)
+# Data dictionary (migrations 0001–0003)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -17,3 +17,8 @@
 | `consent.grant` | An SMME's permission for another organisation to see a sharing tier (platform, shared, confidential) for a purpose | Lawful basis recorded; withdrawable at any time by the SMME; optional expiry |
 | `audit.event` | Who did what, when, in which organisation, with request id | Append-only |
 | `audit.data_access` | Views of another organisation's shared or confidential data | Append-only; visible to the SMME concerned |
+| `config.passport_section` | The 11 Passport sections | Optional sections do not count towards completeness |
+| `config.passport_field` | Passport fields: type, options, default visibility, required, country and framework | Country-specific fields (for example B-BBEE, CSD number, CIDB grade) apply only to organisations in that country |
+| `config.document_category` | Document types with default visibility, required and expiry flags | Registration and tax compliance are required |
+| `passport.field_value` | An organisation's answer to one field, its visibility tier and its supporting document | Readable per `passport.viewer_tiers()`; evidence must be the organisation's own document |
+| `doc.document` | Uploaded documents (metadata; the file is in document storage) | Scan status, verification status (EGA only), expiry, version chain (`supersedes_id`), soft delete |

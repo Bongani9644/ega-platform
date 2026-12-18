@@ -41,8 +41,14 @@ services:
     image: axllent/mailpit:v1.27
     ports: ["8025:8025", "1025:1025"]
 
-  # Redis (queues), MinIO (documents) and ClamAV (upload scanning) join this file with the
-  # modules that first need them (Stage 2 documents and notifications), so nothing runs unused.
+  # Scans every uploaded document. Without it, documents stay private to their owner.
+  # The first start downloads virus definitions and takes a few minutes.
+  clamav:
+    image: clamav/clamav:1.4
+    ports: ["3310:3310"]
+
+  # Redis (queues) joins this file with notifications. Production document storage (S3-compatible
+  # or Azure Blob) is chosen with the hosting decision (OD-1); development stores files on disk.
 
 volumes:
   pgdata:

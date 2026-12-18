@@ -1,0 +1,82 @@
+import type { OrgType, Tier } from './types';
+
+const tz = 'Africa/Johannesburg';
+
+export function formatDate(iso: string | null | undefined) {
+  if (!iso) return '—';
+  return new Intl.DateTimeFormat('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz }).format(new Date(iso));
+}
+
+export function formatDateTime(iso: string | null | undefined) {
+  if (!iso) return '—';
+  return new Intl.DateTimeFormat('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date(iso));
+}
+
+export function formatBytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export const ORG_TYPE_LABEL: Record<OrgType, string> = {
+  smme: 'SMME',
+  corporate: 'Corporate',
+  partner: 'Development partner',
+  funder: 'Funder',
+  ega: 'EGA',
+};
+
+export const TIER_LABEL: Record<Tier, string> = {
+  public: 'Public',
+  platform: 'Platform members',
+  shared: 'Shared on request',
+  confidential: 'Confidential',
+};
+
+export const TIER_HELP: Record<Tier, string> = {
+  public: 'Anyone you are shown to: supplier search, and every organisation you share with.',
+  platform: 'Verified corporates, partners and funders, if you are listed in supplier search; and organisations you share with.',
+  shared: 'Only organisations you choose to share with.',
+  confidential: 'Only organisations you approve for confidential information.',
+};
+
+export const EVIDENCE_LABEL = { self_declared: 'Self-declared', documentary: 'Documentary', verified: 'Verified by EGA' } as const;
+
+export const VERIFICATION: Record<string, { label: string; tone: string }> = {
+  unverified: { label: 'Not verified', tone: 'badge' },
+  pending: { label: 'With EGA for verification', tone: 'badge badge-yellow' },
+  verified: { label: 'Verified', tone: 'badge badge-green' },
+  rejected: { label: 'Not verified: see reason', tone: 'badge badge-red' },
+};
+
+/** Plain-language descriptions of audit actions. */
+export const ACTION_LABEL: Record<string, string> = {
+  'organisation.registered': 'Organisation registered',
+  'organisation.updated': 'Organisation profile changed',
+  'verification.requested': 'Verification requested',
+  'verification.verified': 'Verified by EGA',
+  'verification.rejected': 'Verification declined by EGA',
+  'verification.info_requested': 'EGA asked for more information',
+  'member.invited': 'Person invited',
+  'member.joined': 'Person joined',
+  'member.role_changed': 'Role changed',
+  'member.removed': 'Person removed',
+  'consent.granted': 'Access granted',
+  'consent.withdrawn': 'Access withdrawn',
+  'passport.updated': 'Business Passport updated',
+  'passport.viewed': 'Viewed a shared Business Passport',
+  'document.uploaded': 'Document uploaded',
+  'document.updated': 'Document details changed',
+  'document.deleted': 'Document removed',
+  'document.downloaded': 'Document downloaded',
+  'document.rejected_malware': 'Upload blocked by virus scan',
+  'platform.bootstrapped': 'Platform set up',
+};
+
+export function displayValue(type: string, value: unknown, options?: { value: string; label: string }[] | null) {
+  if (value === null || value === undefined || value === '') return '—';
+  if (type === 'select') return options?.find((o) => o.value === value)?.label ?? String(value);
+  if (type === 'percent') return `${value}%`;
+  if (type === 'date') return formatDate(String(value));
+  return String(value);
+}

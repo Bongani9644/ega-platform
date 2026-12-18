@@ -25,7 +25,7 @@ pnpm db:migrate
 pnpm db:bootstrap -- --admin-email you@example.org [--legal-name "…"] [--country ZA]
 pnpm db:seed-demo
 ```
-`bootstrap` prints a one-time invitation token for the first EGA super administrator. Sign in to Keycloak with that email (register it first), then call `POST /v1/invitations/accept` with the token. EGA's registered legal name is still an open decision (OD-3); until it is supplied the organisation is created as "Enterprise Growth Alliance (legal name to be confirmed)".
+`bootstrap` prints a one-time invitation token for the first EGA super administrator. Sign in to Keycloak with that email (register it first), then call `POST /v1/invitations/accept` with the token. The EGA organisation is created with the legal name "Enterprise Growth Alliance" (confirmed by EGA, 18 December 2026). EGA's company registration number is not yet recorded; add it through the profile once supplied.
 
 ## 3. API
 ```bash
@@ -33,5 +33,21 @@ pnpm dev:api        # http://localhost:4000 — interactive API docs at /docs (n
 ```
 Send `Authorization: Bearer <access token>` and, to act inside an organisation, `X-Org-Id: <organisation id>`. `GET /v1/me` lists the user's workspaces.
 
-## 4. Email
+## 4. Web app
+```bash
+pnpm dev:web        # http://localhost:3000 (needs the web variables from .env.example in apps/web/.env.local)
+```
+Sign in at http://localhost:3000/sign-in. The first sign-in creates your user; then register an organisation or accept an invitation.
+
+## 5. End-to-end walk-through without Keycloak or ClamAV
+For a quick full check in a real browser, two local stand-ins replace Keycloak and ClamAV. **They are for testing only**: the mock identity provider lets anyone sign in as anyone, and refuses to start when `NODE_ENV` is staging or production.
+```bash
+node apps/web/e2e/mock-idp.mjs          # Keycloak stand-in on :8099 (KEYCLOAK_ISSUER / OIDC_ISSUER = http://localhost:8099/realms/ega)
+node apps/web/e2e/fake-clamd.mjs        # ClamAV stand-in on :3310
+# start the API and web app pointing at them, then:
+node apps/web/e2e/walkthrough.mjs <bootstrap invitation token> /tmp/ega-shots
+```
+The walk-through registers an SMME, completes Passport sections, uploads and downloads documents, invites a colleague, has the EGA administrator verify with a required reason, checks the two-step verification rule for a corporate, shares the Passport, views it as the corporate, checks the access log and withdrawal, switches workspaces, signs out and takes screenshots (desktop and mobile).
+
+## 6. Email
 No email provider is configured (integration register I-01). In development the API logs emails instead of sending them and returns `devToken` with invitations so you can test acceptance. In staging and production, invitation requests fail with `email_not_configured` until a provider is set up.

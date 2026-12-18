@@ -4,6 +4,8 @@ import { KeycloakTokenVerifier } from './auth/token-verifier';
 import { buildOpenApi, createApp } from './bootstrap-app';
 import { loadEnv } from './config/env';
 import { createPgDatabase } from './database/database';
+import { ClamdScanner, NoScanner } from './documents/scanner.port';
+import { LocalDiskStorage, NotConfiguredStorage } from './documents/storage.port';
 import { LogEmailAdapter, NotConfiguredEmailAdapter } from './notifications/email.port';
 
 async function main() {
@@ -16,6 +18,8 @@ async function main() {
     tokenVerifier: new KeycloakTokenVerifier(env.KEYCLOAK_ISSUER!, env.KEYCLOAK_AUDIENCE),
     // No email provider is configured yet (integration register, I-01). Development logs messages; other environments refuse to pretend.
     email: env.NODE_ENV === 'development' ? new LogEmailAdapter() : new NotConfiguredEmailAdapter(),
+    storage: env.STORAGE_DRIVER === 'local' ? new LocalDiskStorage(env.STORAGE_LOCAL_DIR) : new NotConfiguredStorage(),
+    scanner: env.CLAMAV_HOST ? new ClamdScanner(env.CLAMAV_HOST, env.CLAMAV_PORT) : new NoScanner(),
   });
   if (env.NODE_ENV !== 'production') SwaggerModule.setup('docs', app, buildOpenApi(app));
   app.enableShutdownHooks();

@@ -11,7 +11,12 @@ import { ConfigController, HealthController } from './config/config.controller';
 import { ENV, type Env } from './config/env';
 import { ConsentController } from './consent/consent.controller';
 import { DATABASE, type Database } from './database/database';
+import { DocumentsController } from './documents/documents.controller';
+import { SCANNER_PORT, type ScannerPort } from './documents/scanner.port';
+import { STORAGE_PORT, type StoragePort } from './documents/storage.port';
 import { EMAIL_PORT, type EmailPort } from './notifications/email.port';
+import { PassportController } from './passport/passport.controller';
+import { PassportService } from './passport/passport.service';
 import { MeController } from './organisations/me.controller';
 import { MembersController } from './organisations/members.controller';
 import { OrganisationsController } from './organisations/organisations.controller';
@@ -21,6 +26,8 @@ export interface AppDependencies {
   database: Database;
   tokenVerifier: TokenVerifier;
   email: EmailPort;
+  storage: StoragePort;
+  scanner: ScannerPort;
 }
 
 /**
@@ -35,10 +42,13 @@ export class AppModule {
       { provide: DATABASE, useValue: deps.database },
       { provide: TOKEN_VERIFIER, useValue: deps.tokenVerifier },
       { provide: EMAIL_PORT, useValue: deps.email },
+      { provide: STORAGE_PORT, useValue: deps.storage },
+      { provide: SCANNER_PORT, useValue: deps.scanner },
       { provide: APP_GUARD, useClass: AuthGuard },
       { provide: APP_PIPE, useClass: ZodValidationPipe },
       { provide: APP_FILTER, useClass: AllExceptionsFilter },
       AuditService,
+      PassportService,
     ];
     return {
       module: AppModule,
@@ -51,6 +61,8 @@ export class AppModule {
         ConsentController,
         AdminController,
         AuditController,
+        PassportController,
+        DocumentsController,
       ],
       providers,
     };

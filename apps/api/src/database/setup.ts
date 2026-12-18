@@ -19,7 +19,7 @@ async function systemUserId(tx: Queryable): Promise<string> {
 
 export interface BootstrapOptions {
   superAdminEmail: string;
-  /** EGA's registered legal name. Unconfirmed until EGA supplies it (open decision OD-3). */
+  /** EGA's legal name. Confirmed by EGA on 2026-12-18 as "Enterprise Growth Alliance". */
   legalName?: string;
   countryCode?: string;
 }
@@ -47,7 +47,7 @@ export async function bootstrap(db: Database, opts: BootstrapOptions): Promise<B
       ({ rows: ega } = await tx.query<{ id: string }>(
         `insert into org.organisation (type, legal_name, trading_name, country_code, verification_status, created_by)
          values ('ega', $1, 'Enterprise Growth Alliance', $2, 'verified', $3) returning id`,
-        [opts.legalName ?? 'Enterprise Growth Alliance (legal name to be confirmed)', opts.countryCode ?? 'ZA', systemId],
+        [opts.legalName ?? 'Enterprise Growth Alliance', opts.countryCode ?? 'ZA', systemId],
       ));
       created = true;
     }

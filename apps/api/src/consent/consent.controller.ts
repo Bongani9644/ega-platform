@@ -39,8 +39,18 @@ export class ConsentController {
   @ApiOperation({ summary: 'Grants this organisation has given (as an SMME) or received (as a recipient).' })
   async list(@Ctx() ctx: RequestContext) {
     return withContext(this.db, ctx, async (tx) => {
-      const { rows: given } = await tx.query(`select ${GRANT_COLUMNS} from consent."grant" g where g.grantor_org_id = $1 order by g.created_at desc`, [ctx.org!.id]);
-      const { rows: received } = await tx.query(`select ${GRANT_COLUMNS} from consent."grant" g where g.recipient_org_id = $1 order by g.created_at desc`, [ctx.org!.id]);
+      const { rows: given } = await tx.query(
+        `select ${GRANT_COLUMNS}, n.name as "recipientName" from consent."grant" g
+           left join consent.counterparty_names() n on n.id = g.recipient_org_id
+          where g.grantor_org_id = $1 order by g.created_at desc`,
+        [ctx.org!.id],
+      );
+      const { rows: received } = await tx.query(
+        `select ${GRANT_COLUMNS}, n.name as "grantorName" from consent."grant" g
+           left join consent.counterparty_names() n on n.id = g.grantor_org_id
+          where g.recipient_org_id = $1 order by g.created_at desc`,
+        [ctx.org!.id],
+      );
       return { given, received };
     });
   }
@@ -96,8 +106,9 @@ export class ConsentController {
   async accessLog(@Ctx() ctx: RequestContext) {
     return withContext(this.db, ctx, async (tx) => {
       const { rows } = await tx.query(
-        `select a.occurred_at as "occurredAt", a.viewer_org_id as "viewerOrganisationId", a.tier, a.resource, a.purpose
-           from audit.data_access a where a.subject_org_id = $1 order by a.occurred_at desc limit 200`,
+        `select a.occurred_at as "occurredAt", a.viewer_org_id as "viewerOrganisationId", n.name as "viewerName", a.tier, a.resource, a.purpose
+           from audit.data_access a left join consent.counterparty_names() n on n.id = a.viewer_org_id
+          where a.subject_org_id = $1 order by a.occurred_at desc limit 200`,
         [ctx.org!.id],
       );
       return rows;

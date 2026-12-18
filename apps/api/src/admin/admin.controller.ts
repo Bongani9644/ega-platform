@@ -56,8 +56,11 @@ export class AdminController {
     return withContext(this.db, ctx, async (tx) => {
       const { rows } = await tx.query(
         `select c.id, c.item, c.status, c.created_at as "createdAt", c.reason, c.decided_at as "decidedAt",
-                o.id as "organisationId", o.legal_name as "organisationName", o.type as "organisationType"
+                o.id as "organisationId", o.legal_name as "organisationName", o.type as "organisationType", o.is_demo as "isDemo",
+                o.registration_number as "registrationNumber",
+                d.id as "documentId", d.title as "documentTitle", d.category_key as "documentCategory", d.file_name as "documentFileName"
            from org.verification_case c join org.organisation o on o.id = c.org_id
+           left join doc.document d on d.id = c.document_id
           where c.status in ('open', 'info_requested') order by c.created_at`,
       );
       return rows;
@@ -70,9 +73,10 @@ export class AdminController {
   @ApiOperation({ summary: 'Verify, reject or ask for more information. A written reason is required.' })
   async decide(@Ctx() ctx: RequestContext, @Param('caseId', ParseUUIDPipe) caseId: string, @Body() body: DecisionDto) {
     return withContext(this.db, ctx, async (tx) => {
-      const { rows } = await tx.query<{ id: string; org_id: string; item: string }>(
+      const { rows } = await tx.query<{ id: string; org_id: string; item: string; document_id: string | null; organisation_name: string }>(
         `update org.verification_case set status = $2, reason = $3, decided_by = $4, decided_at = now()
-          where id = $1 and status in ('open', 'info_requested') returning id, org_id, item`,
+          where id = $1 and status in ('open', 'info_requested')
+          returning id, org_id, item, document_id, (select legal_name from org.organisation o where o.id = org_id) as organisation_name`,
         [caseId, body.decision, body.reason, ctx.userId],
       );
       if (!rows.length) throw Errors.notFound('Open verification case');
@@ -80,12 +84,15 @@ export class AdminController {
       if (c.item === 'organisation' && body.decision !== 'info_requested') {
         await tx.query('select org.set_verification_status($1, $2)', [c.org_id, body.decision]);
       }
+      if (c.item === 'document' && c.document_id && body.decision !== 'info_requested') {
+        await tx.query('select doc.set_verification_status($1, $2)', [c.document_id, body.decision]);
+      }
       await this.audit.record(tx, ctx, {
         action: `verification.${body.decision}`,
         entityType: 'verification_case',
         entityId: c.id,
         orgId: c.org_id, // visible to the organisation that was reviewed
-        metadata: { reason: body.reason, item: c.item, decidedByOrg: ctx.org!.id },
+        metadata: { reason: body.reason, item: c.item, documentId: c.document_id, organisationName: c.organisation_name },
       });
       return { id: c.id, status: body.decision, reason: body.reason };
     });

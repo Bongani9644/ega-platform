@@ -16,8 +16,19 @@
 | Audit records cannot be changed or deleted | `audit.block_changes()` triggers |
 | Nobody can register an EGA organisation through the API | `organisation_insert` policy and request validation |
 
+## Business Passport and documents
+* Every Passport field and document has a visibility tier: Public, Platform members, Shared on request, Confidential. `passport.viewer_tiers()` decides, in the database, which tiers the current workspace may see: its own organisation and EGA see everything; verified corporates, partners and funders see Public and Platform members of SMMEs listed in supplier search; anything more needs an active grant from the SMME.
+* Each view of Shared or Confidential information, and each document download by another organisation, is written to `audit.data_access`, which the SMME sees as its access log.
+* Uploads: PDF, PNG, JPG, DOCX and XLSX up to 15 MB; the file's first bytes must match its extension; file names are cleaned; downloads are always `attachment` with `nosniff`.
+* Every upload is scanned by ClamAV before it is stored; infected files are refused and the attempt is logged. Without a scanner, documents are stored as `not_scanned` and the database never shows them to another organisation.
+* Removing a document removes it from the Passport and ends others' access immediately. The record stays for the audit trail; permanent deletion follows the retention schedule (to be set with EGA's Information Officer).
+* Passport audit entries record which fields changed, never their values.
+
+## Web app
+Tokens stay on the server (ADR-13). Pages send security headers (no framing, nosniff, strict referrer policy). Sign-out is a POST that also ends the identity provider session.
+
 ## Tested
-`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`.
+`apps/api/test/organisations.spec.ts` (isolation, self-verification blocked, audit append-only), `auth.spec.ts` (tokens, MFA, membership), `consent-and-verification.spec.ts`, `members.spec.ts`, `passport.spec.ts` (tiers, grants, unscanned documents, evidence, logging), `scanner.spec.ts`; and the browser walk-through `apps/web/e2e/walkthrough.mjs`.
 
 ## Not yet in place
-Malware scanning of uploads, rate limiting, data subject request workflows, field encryption for confidential-tier data and the security headers on the web app arrive with the modules that need them (plan Sections 12 and 16).
+Rate limiting, data subject request workflows, field encryption for confidential-tier data and the security headers on the web app arrive with the modules that need them (plan Sections 12 and 16).

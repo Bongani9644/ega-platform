@@ -8,6 +8,8 @@ import { randomBytes } from 'node:crypto';
 import { Client } from 'pg';
 import { createPgDatabase, createPgliteDatabase, migrate, type Database } from '../src/database/database';
 import { bootstrap } from '../src/database/setup';
+import type { ScannerPort } from '../src/documents/scanner.port';
+import { InMemoryStorage } from '../src/documents/storage.port';
 import { LogEmailAdapter } from '../src/notifications/email.port';
 
 export interface Harness {
@@ -15,6 +17,7 @@ export interface Harness {
   db: Database;
   tokens: TestTokenVerifier;
   email: LogEmailAdapter;
+  storage: InMemoryStorage;
   egaOrgId: string;
   adminInvitationToken: string;
   close(): Promise<void>;
@@ -53,20 +56,30 @@ async function freshDatabase(): Promise<{ db: Database; dispose: () => Promise<v
 }
 
 /** A fresh database with every migration applied, the EGA organisation bootstrapped and the API mounted. */
-export async function createHarness(envOverrides: Record<string, string> = {}): Promise<Harness> {
+/** Test scanner: treats files containing the EICAR test string as infected; everything else is clean. */
+export const testScanner: ScannerPort = {
+  configured: true,
+  async scan(bytes: Buffer) {
+    return bytes.includes('EICAR-STANDARD-ANTIVIRUS-TEST-FILE') ? { status: 'infected', signature: 'Eicar-Test-Signature' } : { status: 'clean' };
+  },
+};
+
+export async function createHarness(envOverrides: Record<string, string> = {}, scanner: ScannerPort = testScanner): Promise<Harness> {
   const { db, dispose } = await freshDatabase();
   await migrate(db);
   const boot = await bootstrap(db, { superAdminEmail: ADMIN_EMAIL });
   const tokens = await TestTokenVerifier.create();
   const email = new LogEmailAdapter();
   const env = loadEnv({ NODE_ENV: 'test', AUTH_MODE: 'test', ...envOverrides });
-  const app = await createApp({ env, database: db, tokenVerifier: tokens, email });
+  const storage = new InMemoryStorage();
+  const app = await createApp({ env, database: db, tokenVerifier: tokens, email, storage, scanner });
   await app.init();
   return {
     app,
     db,
     tokens,
     email,
+    storage,
     egaOrgId: boot.egaOrganisationId,
     adminInvitationToken: boot.invitationToken!,
     close: async () => {
@@ -102,6 +115,15 @@ export class Actor {
   }
   patch(path: string, body: object, orgId?: string) {
     return this.auth(request(this.h.app.getHttpServer()).patch(path).send(body), orgId);
+  }
+  put(path: string, body: object, orgId?: string) {
+    return this.auth(request(this.h.app.getHttpServer()).put(path).send(body), orgId);
+  }
+  upload(path: string, file: { name: string; bytes: Buffer }, fields: Record<string, string>, orgId?: string) {
+    const r = request(this.h.app.getHttpServer()).post(path);
+    for (const [k, v] of Object.entries(fields)) r.field(k, v);
+    r.attach('file', file.bytes, file.name);
+    return this.auth(r, orgId);
   }
   delete(path: string, orgId?: string) {
     return this.auth(request(this.h.app.getHttpServer()).delete(path), orgId);
