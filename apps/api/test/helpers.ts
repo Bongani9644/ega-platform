@@ -10,13 +10,13 @@ import { createPgDatabase, createPgliteDatabase, migrate, type Database } from '
 import { bootstrap } from '../src/database/setup';
 import type { ScannerPort } from '../src/documents/scanner.port';
 import { InMemoryStorage } from '../src/documents/storage.port';
-import { LogEmailAdapter } from '../src/notifications/email.port';
+import { LogEmailSender } from '../src/notifications/email.port';
 
 export interface Harness {
   app: INestApplication;
   db: Database;
   tokens: TestTokenVerifier;
-  email: LogEmailAdapter;
+  email: LogEmailSender;
   storage: InMemoryStorage;
   egaOrgId: string;
   adminInvitationToken: string;
@@ -69,7 +69,7 @@ export async function createHarness(envOverrides: Record<string, string> = {}, s
   await migrate(db);
   const boot = await bootstrap(db, { superAdminEmail: ADMIN_EMAIL });
   const tokens = await TestTokenVerifier.create();
-  const email = new LogEmailAdapter();
+  const email = new LogEmailSender();
   const env = loadEnv({ NODE_ENV: 'test', AUTH_MODE: 'test', ...envOverrides });
   const storage = new InMemoryStorage();
   const app = await createApp({ env, database: db, tokenVerifier: tokens, email, storage, scanner });

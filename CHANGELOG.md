@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (unreleased) — Opportunities, applications and notifications
+
+### Added
+- Opportunities: providers (verified corporates, partners and funders) create drafts and publish programmes, procurement, funding and support opportunities with criteria, required documents, questions, the Passport tiers they need and a closing date; close or cancel them. Public listing and detail pages on the website.
+- Criteria matching against the Business Passport (location, industry, years trading, size), shown to SMMEs and providers as a guide only. It never blocks an application or decides one.
+- Applications: SMME members prepare drafts; owners submit with explicit agreement, which creates a consent grant for exactly the tiers requested plus the level of each attached document. Withdrawing ends sharing at once; cancelling an opportunity ends it too; an unsuccessful outcome ends it after 30 days. Status history, messages between applicant and provider, and provider decisions with a required reason for unsuccessful outcomes. Final decisions cannot be reopened (enforced in the database).
+- Notifications in the platform for applications, messages, decisions, verification outcomes and deadline reminders (7 days and 1 day before closing), with unread counts.
+- Email outbox: every email is stored with the change that causes it and sent once a provider is connected; nothing is lost meanwhile. EGA sees how many are waiting. Invitations now queue instead of failing when no provider is set.
+- Hourly job that closes opportunities at their closing time and sends reminders, safe to run on several servers.
+- Migration 0004; 14 more API tests (69 in total, on both database setups); the browser walk-through now covers publishing, applying, reviewing and notifications (21 steps).
+
 ## 0.2.0 (unreleased) — Web app shell, Business Passport and documents
 
 ### Added

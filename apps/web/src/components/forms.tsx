@@ -43,7 +43,9 @@ export function ActionForm({
         e.preventDefault();
         if (pending) return;
         if (confirm && !window.confirm(confirm)) return;
-        const data = new FormData(e.currentTarget);
+        // Include the button that was pressed, so one form can offer, say, Save draft and Submit.
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        const data = new FormData(e.currentTarget, submitter);
         startTransition(() => dispatch(data));
       }}
     >
@@ -67,10 +69,10 @@ export function Feedback({ state }: { state: ActionState }) {
   );
 }
 
-export function SubmitButton({ children, className = 'btn btn-primary', pendingText = 'Saving…' }: { children: ReactNode; className?: string; pendingText?: string }) {
+export function SubmitButton({ children, className = 'btn btn-primary', pendingText = 'Saving…', name, value }: { children: ReactNode; className?: string; pendingText?: string; name?: string; value?: string }) {
   const pending = useContext(PendingContext);
   return (
-    <button type="submit" className={className} disabled={pending} aria-disabled={pending}>
+    <button type="submit" className={className} disabled={pending} aria-disabled={pending} name={name} value={value}>
       {pending ? pendingText : children}
     </button>
   );

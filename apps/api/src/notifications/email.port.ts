@@ -1,42 +1,42 @@
-import { HttpStatus, Logger } from '@nestjs/common';
-import { AppError } from '../common/errors';
+import { Logger } from '@nestjs/common';
 
-export interface EmailMessage {
+export interface OutgoingEmail {
   to: string;
-  template: 'invitation' | 'verification_decision';
-  data: Record<string, string>;
+  subject: string;
+  text: string;
 }
 
 /**
- * Port for transactional email (ADR-08). Real providers (Azure Communication Services,
- * Amazon SES, SendGrid) plug in as adapters once EGA supplies credentials and a verified domain.
+ * Port for the email provider (ADR-08). All email is first written to notify.email_outbox in the
+ * same transaction as the change that caused it; the dispatcher hands queued messages to this port.
+ * A provider (Azure Communication Services, Amazon SES, SendGrid or SMTP) plugs in as an adapter
+ * once EGA chooses one and verifies its sending domain. Until then mail waits in the outbox.
  */
-export interface EmailPort {
+export interface EmailSender {
   readonly configured: boolean;
-  send(message: EmailMessage): Promise<void>;
+  readonly name: string;
+  send(message: OutgoingEmail): Promise<void>;
 }
 
-export const EMAIL_PORT = Symbol('EMAIL_PORT');
+export const EMAIL_SENDER = Symbol('EMAIL_SENDER');
 
-/** Development and tests: writes the message to the log instead of sending it. Never used in production. */
-export class LogEmailAdapter implements EmailPort {
-  readonly configured = true;
-  readonly sent: EmailMessage[] = [];
-  private readonly logger = new Logger('Email');
-  async send(message: EmailMessage) {
-    this.sent.push(message);
-    this.logger.log(`[dev email] ${message.template} → ${message.to}`);
+/** No provider yet: the dispatcher leaves everything queued. */
+export class NoEmailSender implements EmailSender {
+  readonly configured = false;
+  readonly name = 'none';
+  async send(): Promise<void> {
+    throw new Error('no email provider configured');
   }
 }
 
-/** Production with no provider set up: fails clearly instead of pretending to send. */
-export class NotConfiguredEmailAdapter implements EmailPort {
-  readonly configured = false;
-  async send(): Promise<void> {
-    throw new AppError(
-      HttpStatus.SERVICE_UNAVAILABLE,
-      'email_not_configured',
-      'Email sending is not set up yet. An administrator must configure an email provider.',
-    );
+/** Development and tests only: records messages and writes them to the log instead of sending. */
+export class LogEmailSender implements EmailSender {
+  readonly configured = true;
+  readonly name = 'log';
+  readonly sent: OutgoingEmail[] = [];
+  private readonly logger = new Logger('Email');
+  async send(message: OutgoingEmail) {
+    this.sent.push(message);
+    this.logger.log(`[dev email] "${message.subject}" → ${message.to}`);
   }
 }

@@ -14,7 +14,12 @@ import { DATABASE, type Database } from './database/database';
 import { DocumentsController } from './documents/documents.controller';
 import { SCANNER_PORT, type ScannerPort } from './documents/scanner.port';
 import { STORAGE_PORT, type StoragePort } from './documents/storage.port';
-import { EMAIL_PORT, type EmailPort } from './notifications/email.port';
+import { ApplicationsController } from './applications/applications.controller';
+import { EMAIL_SENDER, type EmailSender } from './notifications/email.port';
+import { NotificationsController } from './notifications/notifications.controller';
+import { OutboxDispatcher } from './notifications/outbox.dispatcher';
+import { JobsService } from './opportunities/jobs.service';
+import { OpportunitiesController } from './opportunities/opportunities.controller';
 import { PassportController } from './passport/passport.controller';
 import { PassportService } from './passport/passport.service';
 import { MeController } from './organisations/me.controller';
@@ -25,7 +30,7 @@ export interface AppDependencies {
   env: Env;
   database: Database;
   tokenVerifier: TokenVerifier;
-  email: EmailPort;
+  email: EmailSender;
   storage: StoragePort;
   scanner: ScannerPort;
 }
@@ -41,7 +46,7 @@ export class AppModule {
       { provide: ENV, useValue: deps.env },
       { provide: DATABASE, useValue: deps.database },
       { provide: TOKEN_VERIFIER, useValue: deps.tokenVerifier },
-      { provide: EMAIL_PORT, useValue: deps.email },
+      { provide: EMAIL_SENDER, useValue: deps.email },
       { provide: STORAGE_PORT, useValue: deps.storage },
       { provide: SCANNER_PORT, useValue: deps.scanner },
       { provide: APP_GUARD, useClass: AuthGuard },
@@ -49,6 +54,8 @@ export class AppModule {
       { provide: APP_FILTER, useClass: AllExceptionsFilter },
       AuditService,
       PassportService,
+      OutboxDispatcher,
+      JobsService,
     ];
     return {
       module: AppModule,
@@ -63,6 +70,9 @@ export class AppModule {
         AuditController,
         PassportController,
         DocumentsController,
+        OpportunitiesController,
+        ApplicationsController,
+        NotificationsController,
       ],
       providers,
     };

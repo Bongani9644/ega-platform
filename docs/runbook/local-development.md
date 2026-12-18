@@ -50,4 +50,9 @@ node apps/web/e2e/walkthrough.mjs <bootstrap invitation token> /tmp/ega-shots
 The walk-through registers an SMME, completes Passport sections, uploads and downloads documents, invites a colleague, has the EGA administrator verify with a required reason, checks the two-step verification rule for a corporate, shares the Passport, views it as the corporate, checks the access log and withdrawal, switches workspaces, signs out and takes screenshots (desktop and mobile).
 
 ## 6. Email
-No email provider is configured (integration register I-01). In development the API logs emails instead of sending them and returns `devToken` with invitations so you can test acceptance. In staging and production, invitation requests fail with `email_not_configured` until a provider is set up.
+All email goes into the outbox table `notify.email_outbox` in the same transaction as the change that caused it (an invitation, a submitted application, a decision, a reminder). With `EMAIL_DRIVER=none` it stays there; with `EMAIL_DRIVER=log` (development only) the API writes each message to its log every 30 seconds. When EGA chooses a provider, a driver is added for it and the queued messages are sent, oldest first, with up to 5 attempts each. Links inside emails use `WEB_APP_URL`.
+
+People always see the same updates as notifications in the platform, so nothing depends on email arriving.
+
+
+In development and test, invitation responses also include `devToken`, so acceptance can be tested without email.

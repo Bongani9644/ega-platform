@@ -21,6 +21,10 @@ const EnvSchema = z
     CORS_ORIGINS: z.string().default('http://localhost:3000'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     /** none: uploads refused. local: files on disk, development only. Cloud storage arrives with the hosting decision (OD-1). */
+    /** Public address of the web app, used in links inside emails. */
+    /** none: email waits in the outbox. log: development only, writes emails to the log. Real providers are added as drivers. */
+    EMAIL_DRIVER: z.enum(['none', 'log']).default('none'),
+    WEB_APP_URL: z.string().url().default('http://localhost:3000'),
     STORAGE_DRIVER: z.enum(['none', 'local']).default('none'),
     STORAGE_LOCAL_DIR: z.string().default('.data/documents'),
     /** ClamAV daemon for scanning uploads. Without it, documents stay private to their owner. */
@@ -36,6 +40,9 @@ const EnvSchema = z
     }
     if (env.NODE_ENV === 'production' && !env.REQUIRE_MFA_FOR_ORGS) {
       ctx.addIssue({ code: 'custom', path: ['REQUIRE_MFA_FOR_ORGS'], message: 'MFA cannot be switched off in production' });
+    }
+    if (env.EMAIL_DRIVER === 'log' && (env.NODE_ENV === 'staging' || env.NODE_ENV === 'production')) {
+      ctx.addIssue({ code: 'custom', path: ['EMAIL_DRIVER'], message: 'The log email driver is for development only' });
     }
     if (env.STORAGE_DRIVER === 'local' && (env.NODE_ENV === 'staging' || env.NODE_ENV === 'production')) {
       ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'Local disk storage is for development only' });

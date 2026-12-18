@@ -22,5 +22,5 @@ export const Errors = {
     new AppError(HttpStatus.FORBIDDEN, 'forbidden', 'Your role does not allow this action.', { missing: permission }),
   notFound: (what: string) => new AppError(HttpStatus.NOT_FOUND, 'not_found', `${what} was not found.`),
   conflict: (code: string, message: string) => new AppError(HttpStatus.CONFLICT, code, message),
-  invalid: (code: string, message: string) => new AppError(HttpStatus.BAD_REQUEST, code, message),
+  invalid: (code: string, message: string, details?: unknown) => new AppError(HttpStatus.BAD_REQUEST, code, message, details),
 };

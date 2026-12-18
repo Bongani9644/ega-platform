@@ -6,7 +6,7 @@ import { loadEnv } from './config/env';
 import { createPgDatabase } from './database/database';
 import { ClamdScanner, NoScanner } from './documents/scanner.port';
 import { LocalDiskStorage, NotConfiguredStorage } from './documents/storage.port';
-import { LogEmailAdapter, NotConfiguredEmailAdapter } from './notifications/email.port';
+import { LogEmailSender, NoEmailSender } from './notifications/email.port';
 
 async function main() {
   const env = loadEnv();
@@ -17,7 +17,8 @@ async function main() {
     database,
     tokenVerifier: new KeycloakTokenVerifier(env.KEYCLOAK_ISSUER!, env.KEYCLOAK_AUDIENCE),
     // No email provider is configured yet (integration register, I-01). Development logs messages; other environments refuse to pretend.
-    email: env.NODE_ENV === 'development' ? new LogEmailAdapter() : new NotConfiguredEmailAdapter(),
+    // No provider chosen yet: email waits in the outbox. Development can log it instead (EMAIL_DRIVER=log).
+    email: env.EMAIL_DRIVER === 'log' ? new LogEmailSender() : new NoEmailSender(),
     storage: env.STORAGE_DRIVER === 'local' ? new LocalDiskStorage(env.STORAGE_LOCAL_DIR) : new NotConfiguredStorage(),
     scanner: env.CLAMAV_HOST ? new ClamdScanner(env.CLAMAV_HOST, env.CLAMAV_PORT) : new NoScanner(),
   });

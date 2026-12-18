@@ -73,9 +73,10 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
   }
 
   if (w.org.type === 'ega') {
-    const [queue, orgs] = await Promise.all([
+    const [queue, orgs, outbox] = await Promise.all([
       w.can('admin.verification.decide') ? api<unknown[]>('/v1/admin/verification-cases', { orgId }) : Promise.resolve(null),
       w.can('admin.organisations.read') ? api<{ total: number }>('/v1/admin/organisations?limit=1', { orgId }) : Promise.resolve(null),
+      w.can('admin.organisations.read') ? api<{ provider: string | null; queued: number; sent: number; failed: number }>('/v1/admin/email-outbox', { orgId }) : Promise.resolve(null),
     ]);
     return (
       <>
@@ -93,6 +94,15 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
               <p className="muted small strong">Organisations on the platform</p>
               <p style={{ fontSize: 34, fontWeight: 800 }}>{orgs.total}</p>
               <Link href={`${base}/organisations`}>See all →</Link>
+            </div>
+          ) : null}
+          {outbox ? (
+            <div className="card stack">
+              <p className="muted small strong">Emails waiting to send</p>
+              <p style={{ fontSize: 34, fontWeight: 800 }}>{outbox.queued}</p>
+              <p className="muted small">
+                {outbox.provider ? `Sending through ${outbox.provider}. ${outbox.sent} sent${outbox.failed ? `, ${outbox.failed} failed` : ''}.` : 'No email provider is connected yet. Emails are kept and will be sent once one is set up; everyone still sees their notifications in the platform.'}
+              </p>
             </div>
           ) : null}
         </div>

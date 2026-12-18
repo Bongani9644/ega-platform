@@ -17,3 +17,6 @@ export async function industryOptions() {
   const top = list.filter((i) => !i.parentCode);
   return top.flatMap((t) => [{ code: t.code, name: t.name }, ...list.filter((i) => i.parentCode === t.code).map((c) => ({ code: c.code, name: `${t.name}: ${c.name}` }))]);
 }
+
+export const documentCategories = () =>
+  get<{ key: string; name: string; defaultTier: string; required: boolean; hasExpiry: boolean; countryCode: string | null }[]>('/v1/config/document-categories');

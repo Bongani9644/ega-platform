@@ -24,6 +24,14 @@
 * Removing a document removes it from the Passport and ends others' access immediately. The record stays for the audit trail; permanent deletion follows the retention schedule (to be set with EGA's Information Officer).
 * Passport audit entries record which fields changed, never their values.
 
+## Opportunities and applications
+* Only verified corporates, partners and funders can publish (a database trigger checks it).
+* Draft applications are visible only to the applicant. Providers see submitted applications to their own opportunities.
+* Submitting creates a consent grant for the tiers the provider asked for plus the level of each attached document; the applicant sees exactly this before agreeing. Withdrawal and cancellation end the grant at once; an unsuccessful outcome ends it 30 days later. A provider can shorten access but never extend it.
+* Who may move an application to which status is enforced by a database trigger: applicants submit and withdraw; providers review and decide; final decisions cannot be reopened; submitted answers cannot change.
+* A provider viewing an application is logged in the applicant's access log.
+* Notifications are visible only to the person they are for. The email outbox holds message bodies (which can contain one-time invitation links), so the request role cannot read it; EGA sees counts only.
+
 ## Web app
 Tokens stay on the server (ADR-13). Pages send security headers (no framing, nosniff, strict referrer policy). Sign-out is a POST that also ends the identity provider session.
 

@@ -213,6 +213,86 @@ try {
   await expectText(corp, 'Page not found');
   step('access log shows each view; withdrawal ends access immediately');
 
+  // ------------------------------------------------------------------ opportunities and applications
+  await corp.goto(`${corpBase}/opportunities/new`);
+  await corp.fill('#title', `Supplier readiness programme ${run}`);
+  await corp.fill('#summary', 'Twelve months of support to become ready to supply mining and industrial buyers.');
+  await corp.fill('#description', 'An assessment, advisory support and introductions to procurement teams.');
+  await corp.fill('#benefits', 'Advisory support on finance and quality\nIntroductions to buyers');
+  const closes = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
+  await corp.fill('#closesOn', closes);
+  await corp.check('input[name=regionCodes][value=GP]');
+  await corp.check('input[name=industryCodes][value=mfg]');
+  await corp.fill('#minYearsTrading', '2');
+  await corp.check('input[name=requiredDocuments][value=registration]');
+  await corp.fill('#q0_label', 'What do you want to achieve in this programme?');
+  await corp.fill('#places', '20');
+  await corp.fill('#costToApplicant', 'Free');
+  await corp.click('button:has-text("Save as draft")');
+  await corp.waitForURL(/\/opportunities\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  await corp.click('button:has-text("Publish")');
+  await expectText(corp, 'Close applications now');
+  const oppUrl = corp.url();
+  const oppId = oppUrl.split('/').pop();
+  step('verified corporate creates and publishes an opportunity');
+
+  await visitor.goto(`${WEB}/opportunities`);
+  await expectText(visitor, `Supplier readiness programme ${run}`);
+  await shot(visitor, '19-public-opportunities');
+  await visitor.goto(`${WEB}/opportunities/${oppId}`);
+  await expectText(visitor, 'Register free to apply');
+  await shot(visitor, '20-public-opportunity');
+  step('public listing and detail page');
+
+  await smme.goto(`${smmeBase}/opportunities?q=${encodeURIComponent(run)}`);
+  await expectText(smme, 'Meets 3 of 3 criteria');
+  await shot(smme, '21-smme-opportunities');
+  await smme.click(`a:has-text("Supplier readiness programme ${run}")`);
+  await smme.click('button:has-text("Apply with your Business Passport")');
+  await smme.waitForURL(/\/applications\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  await smme.getByLabel('What do you want to achieve in this programme?').fill('Win our first direct supply contract with a mining company.');
+  await smme.click('button:has-text("Save draft")');
+  await expectText(smme, 'Draft saved.');
+  await smme.click('button:has-text("Submit application")');
+  await expectText(smme, 'Tick the box to agree');
+  await smme.check('input[name=consent]');
+  await smme.click('button:has-text("Submit application")');
+  await expectText(smme, 'Sharing active');
+  await shot(smme, '22-smme-application-submitted');
+  step('SMME applies with its Passport: draft, consent required, submitted');
+
+  await corp.goto(`${corpBase}/notifications`);
+  await expectText(corp, `New application: Sample Steelworks ${run}`);
+  await shot(corp, '23-corporate-notifications');
+  await corp.locator('li', { hasText: `New application: Sample Steelworks ${run}` }).locator('button:has-text("Open")').click();
+  await corp.waitForURL(/\/applications\/[0-9a-f-]{36}$/, { waitUntil: 'commit' });
+  await expectText(corp, 'Win our first direct supply contract');
+  await corp.fill('#body', 'Thank you for applying. We will confirm the shortlist within two weeks.');
+  await corp.click('button:has-text("Send")');
+  await expectText(corp, 'We will confirm the shortlist');
+  await corp.check('input[name=status][value=shortlisted]');
+  await corp.click('button:has-text("Save and tell the applicant")');
+  await expectText(corp, 'Saved. The applicant has been told.');
+  await corp.check('input[name=status][value=successful]');
+  await corp.fill('#reason', 'Welcome to the programme. Onboarding starts next month.');
+  await corp.click('button:has-text("Save and tell the applicant")');
+  await expectText(corp, '“Welcome to the programme. Onboarding starts next month.”');
+  await shot(corp, '24-corporate-reviews-application');
+  step('provider reviews, messages, shortlists and decides with a note');
+
+  await smme.goto(`${smmeBase}/notifications`);
+  await expectText(smme, 'Your application was successful');
+  await smme.locator('li', { hasText: 'Your application was successful' }).first().locator('button:has-text("Open")').click();
+  await expectText(smme, 'said: “Welcome to the programme');
+  await expectText(smme, 'We will confirm the shortlist');
+  await shot(smme, '25-smme-application-successful');
+  step('SMME is notified and sees the outcome and messages');
+
+  await admin.goto(egaBase);
+  await expectText(admin, 'Emails waiting to send');
+  await shot(admin, '26-ega-dashboard-email-outbox');
+  step('EGA sees queued emails waiting for an email provider');
+
   // ------------------------------------------------------------------ switching workspaces
   await smme.goto(`${WEB}/app/new-organisation`);
   await smme.check('input[value=partner]');

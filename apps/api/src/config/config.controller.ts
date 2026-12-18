@@ -39,6 +39,17 @@ export class ConfigController {
     return rows;
   }
 
+  @Get('document-categories')
+  @Public()
+  @ApiOperation({ summary: 'Types of documents in the Business Passport, with the country each applies to (if any).' })
+  async documentCategories() {
+    const { rows } = await this.db.query(
+      `select key, name, default_tier as "defaultTier", is_required as required, has_expiry as "hasExpiry", country_code as "countryCode"
+         from config.document_category order by position`,
+    );
+    return rows;
+  }
+
   @Get('feature-flags')
   @Public()
   @ApiOperation({ summary: 'Which optional capabilities are switched on (payments, SMS, AI and others).' })

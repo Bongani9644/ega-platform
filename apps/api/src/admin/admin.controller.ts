@@ -87,6 +87,12 @@ export class AdminController {
       if (c.item === 'document' && c.document_id && body.decision !== 'info_requested') {
         await tx.query('select doc.set_verification_status($1, $2)', [c.document_id, body.decision]);
       }
+      const what = c.item === 'document' ? 'a document' : 'your organisation';
+      const title = body.decision === 'verified' ? `EGA verified ${what}` : body.decision === 'rejected' ? `EGA could not verify ${what}` : `EGA needs more information to verify ${what}`;
+      await tx.query('select notify.send($1, $2, $3, $4, $5, $6)', [
+        c.org_id, ['org.verification.submit'], `verification.${body.decision}`, title, `EGA's note: “${body.reason}”`,
+        c.item === 'document' ? `/app/w/${c.org_id}/documents` : `/app/w/${c.org_id}/organisation`,
+      ]);
       await this.audit.record(tx, ctx, {
         action: `verification.${body.decision}`,
         entityType: 'verification_case',

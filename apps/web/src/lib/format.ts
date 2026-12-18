@@ -80,3 +80,52 @@ export function displayValue(type: string, value: unknown, options?: { value: st
   if (type === 'date') return formatDate(String(value));
   return String(value);
 }
+
+export const KIND_LABEL: Record<string, string> = {
+  programme: 'Programme',
+  procurement: 'Procurement',
+  funding: 'Funding',
+  support: 'Business support',
+};
+
+export const APPLICATION_STATUS: Record<string, { label: string; tone: string }> = {
+  draft: { label: 'Draft', tone: 'badge' },
+  submitted: { label: 'Submitted', tone: 'badge badge-yellow' },
+  under_review: { label: 'Under review', tone: 'badge badge-yellow' },
+  shortlisted: { label: 'Shortlisted', tone: 'badge badge-green' },
+  successful: { label: 'Successful', tone: 'badge badge-green' },
+  unsuccessful: { label: 'Not successful', tone: 'badge badge-red' },
+  withdrawn: { label: 'Withdrawn', tone: 'badge' },
+};
+
+export const OPPORTUNITY_STATUS: Record<string, { label: string; tone: string }> = {
+  draft: { label: 'Draft', tone: 'badge' },
+  published: { label: 'Open', tone: 'badge badge-green' },
+  closed: { label: 'Closed', tone: 'badge badge-yellow' },
+  cancelled: { label: 'Cancelled', tone: 'badge badge-red' },
+};
+
+/** "Closes in 18 days", "Closes today", "Closed". */
+export function closingLabel(iso: string, now = new Date()) {
+  const ms = new Date(iso).getTime() - now.getTime();
+  if (ms <= 0) return 'Closed';
+  const days = Math.floor(ms / 86_400_000);
+  if (days === 0) return 'Closes today';
+  if (days === 1) return 'Closes tomorrow';
+  return `Closes in ${days} days`;
+}
+
+Object.assign(ACTION_LABEL, {
+  'opportunity.created': 'Opportunity created',
+  'opportunity.updated': 'Opportunity changed',
+  'opportunity.published': 'Opportunity published',
+  'opportunity.closed': 'Opportunity closed',
+  'opportunity.cancelled': 'Opportunity cancelled',
+  'application.started': 'Application started',
+  'application.submitted': 'Application submitted',
+  'application.withdrawn': 'Application withdrawn',
+  'application.under_review': 'Application under review',
+  'application.shortlisted': 'Application shortlisted',
+  'application.successful': 'Application successful',
+  'application.unsuccessful': 'Application not successful',
+});

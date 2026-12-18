@@ -15,7 +15,9 @@ describe('members and invitations', () => {
   it('invites by email and lets only that email accept', async () => {
     const invite = await owner.post('/v1/organisations/current/invitations', { email: 'Team.Member@Example.test', roleKey: 'smme.member' }, orgId);
     expect(invite.status).toBe(201);
-    expect(h.email.sent.at(-1)).toMatchObject({ to: 'team.member@example.test', template: 'invitation' });
+    const { rows: queued } = await h.db.query<{ to_email: string; body_text: string }>(`select to_email, body_text from notify.email_outbox where kind = 'invitation' order by created_at desc limit 1`);
+    expect(queued[0].to_email).toBe('team.member@example.test');
+    expect(queued[0].body_text).toContain(`{{APP_URL}}/invitations/accept?token=${invite.body.devToken}`);
 
     const wrong = await Actor.of(h, 'Wrong Person').post('/v1/invitations/accept', { token: invite.body.devToken });
     expect(wrong.status).toBe(400);

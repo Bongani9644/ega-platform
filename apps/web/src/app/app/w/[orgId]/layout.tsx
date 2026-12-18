@@ -5,6 +5,7 @@ import { DemoBanner, Logo } from '@/components/ui';
 import { ORG_TYPE_LABEL } from '@/lib/format';
 import type { OrgType } from '@/lib/types';
 import { getWorkspace } from '@/lib/workspace';
+import { api } from '@/lib/api';
 
 function navFor(type: OrgType, base: string) {
   const common = [
@@ -17,6 +18,8 @@ function navFor(type: OrgType, base: string) {
       { href: base, label: 'Dashboard', exact: true },
       { href: `${base}/passport`, label: 'Business Passport' },
       { href: `${base}/documents`, label: 'Documents' },
+      { href: `${base}/opportunities`, label: 'Opportunities' },
+      { href: `${base}/applications`, label: 'Applications' },
       { href: `${base}/sharing`, label: 'Sharing and access' },
       ...common,
     ];
@@ -27,7 +30,12 @@ function navFor(type: OrgType, base: string) {
       { href: `${base}/organisations`, label: 'Organisations' },
       ...common,
     ];
-  return [{ href: base, label: 'Dashboard', exact: true }, { href: `${base}/shared`, label: 'Shared with us' }, ...common];
+  return [
+    { href: base, label: 'Dashboard', exact: true },
+    { href: `${base}/opportunities`, label: 'Opportunities' },
+    { href: `${base}/shared`, label: 'Shared with us' },
+    ...common,
+  ];
 }
 
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ orgId: string }> }) {
@@ -64,6 +72,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   }
 
   const base = `/app/w/${orgId}`;
+  const { unread } = await api<{ unread: number }>('/v1/notifications?unread=true&limit=1', { orgId });
   const orgName = w.org.tradingName ?? w.org.legalName;
   return (
     <>
@@ -89,7 +98,10 @@ export default async function WorkspaceLayout({ children, params }: { children: 
               <Link href="/app/new-organisation">+ Register another organisation</Link>
             </div>
           </details>
-          <SideNav items={navFor(w.org.type, base)} label={`${ORG_TYPE_LABEL[w.org.type]} workspace`} />
+          <SideNav
+            items={[...navFor(w.org.type, base), { href: `${base}/notifications`, label: unread ? `Notifications (${unread} new)` : 'Notifications' }]}
+            label={`${ORG_TYPE_LABEL[w.org.type]} workspace`}
+          />
           <div className="foot">
             <span>{w.me.user.fullName || w.me.user.email}</span>
             <span className="small" style={{ color: '#9AA8B7' }}>{w.me.user.email}</span>

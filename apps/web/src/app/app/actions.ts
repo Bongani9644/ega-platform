@@ -261,3 +261,182 @@ export async function decideVerification(orgId: string, caseId: string, _: Actio
   refresh(orgId);
   return { ok: decision === 'verified' ? 'Verified.' : decision === 'rejected' ? 'Declined, with your reason recorded.' : 'Asked for more information.' };
 }
+
+// ---------------------------------------------------------------- opportunities (providers)
+
+const list = (fd: FormData, k: string) => fd.getAll(k).map(String).filter(Boolean);
+const int = (fd: FormData, k: string) => {
+  const v = text(fd, k);
+  return v === undefined ? null : Number.parseInt(v, 10);
+};
+
+function opportunityBody(fd: FormData) {
+  const questions: { key: string; label: string; help: string; required: boolean }[] = [];
+  for (let i = 0; i < 10; i++) {
+    const label = text(fd, `q${i}_label`);
+    if (!label) continue;
+    const key = (text(fd, `q${i}_key`) ?? label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30)) || `q${i}`;
+    questions.push({ key: questions.some((q) => q.key === key) ? `${key}_${i}` : key, label, help: text(fd, `q${i}_help`) ?? '', required: fd.get(`q${i}_required`) === 'on' });
+  }
+  const date = text(fd, 'closesOn');
+  return {
+    kind: text(fd, 'kind'),
+    title: text(fd, 'title'),
+    summary: text(fd, 'summary'),
+    description: text(fd, 'description') ?? '',
+    benefits: (text(fd, 'benefits') ?? '').split('\n').map((s) => s.trim()).filter(Boolean),
+    regionCodes: list(fd, 'regionCodes'),
+    industryCodes: list(fd, 'industryCodes'),
+    minYearsTrading: int(fd, 'minYearsTrading'),
+    minEmployees: int(fd, 'minEmployees'),
+    maxEmployees: int(fd, 'maxEmployees'),
+    otherCriteria: text(fd, 'otherCriteria') ?? '',
+    requiredDocuments: list(fd, 'requiredDocuments'),
+    questions,
+    shareTiers: list(fd, 'shareTiers'),
+    places: int(fd, 'places'),
+    duration: text(fd, 'duration') ?? '',
+    costToApplicant: text(fd, 'costToApplicant') ?? '',
+    fundingNote: text(fd, 'fundingNote') ?? '',
+    selectionProcess: text(fd, 'selectionProcess') ?? '',
+    contactEmail: text(fd, 'contactEmail') ?? null,
+    // Closing time is 17:00 South African time on the chosen day.
+    closesAt: date ? `${date}T17:00:00+02:00` : undefined,
+  };
+}
+
+export async function saveOpportunity(orgId: string, opportunityId: string | null, locked: boolean, _: ActionState, fd: FormData): Promise<ActionState> {
+  const body: Record<string, unknown> = opportunityBody(fd);
+  if (locked) {
+    delete body.questions;
+    delete body.requiredDocuments;
+    delete body.shareTiers;
+  }
+  let id = opportunityId;
+  try {
+    if (id) await api(`/v1/opportunities/${id}`, { method: 'PATCH', orgId, body });
+    else id = (await api<{ id: string }>('/v1/opportunities', { method: 'POST', orgId, body })).id;
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  if (!opportunityId) redirect(`/app/w/${orgId}/opportunities/${id}`);
+  return { ok: 'Saved.' };
+}
+
+export async function setOpportunityStatus(orgId: string, opportunityId: string, to: 'publish' | 'close' | 'cancel'): Promise<ActionState> {
+  try {
+    await api(`/v1/opportunities/${opportunityId}/${to}`, { method: 'POST', orgId });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: to === 'publish' ? 'Published. SMMEs can now find and apply.' : to === 'close' ? 'Closed to new applications.' : 'Cancelled. Applicants have been told.' };
+}
+
+// ---------------------------------------------------------------- opportunities and applications (SMMEs)
+
+export async function toggleSaved(orgId: string, opportunityId: string, saved: boolean): Promise<ActionState> {
+  try {
+    await api(`/v1/opportunities/${opportunityId}/save`, { method: saved ? 'DELETE' : 'POST', orgId });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: saved ? 'Removed from saved.' : 'Saved.' };
+}
+
+export async function startApplication(orgId: string, opportunityId: string): Promise<ActionState> {
+  let id: string;
+  try {
+    id = (await api<{ id: string }>(`/v1/opportunities/${opportunityId}/applications`, { method: 'POST', orgId })).id;
+  } catch (err) {
+    return fail(err);
+  }
+  redirect(`/app/w/${orgId}/applications/${id}`);
+}
+
+export async function saveApplicationDraft(orgId: string, applicationId: string, questionKeys: string[], _: ActionState, fd: FormData): Promise<ActionState> {
+  const answers: Record<string, string> = {};
+  for (const k of questionKeys) answers[k] = String(fd.get(`a:${k}`) ?? '').trim();
+  try {
+    await api(`/v1/applications/${applicationId}`, { method: 'PATCH', orgId, body: { answers, documentIds: list(fd, 'documentIds') } });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: 'Draft saved.' };
+}
+
+export async function submitApplication(orgId: string, applicationId: string, questionKeys: string[], _: ActionState, fd: FormData): Promise<ActionState> {
+  const saved = await saveApplicationDraft(orgId, applicationId, questionKeys, {}, fd);
+  if (saved.error) return saved;
+  if (fd.get('consent') !== 'on') return { error: 'Tick the box to agree to share this information before you submit.' };
+  try {
+    await api(`/v1/applications/${applicationId}/submit`, { method: 'POST', orgId, body: { consent: true } });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: 'Submitted. The provider has been told, and you will be notified of every update.' };
+}
+
+/** One form, two buttons: "Save draft" (intent=save) and "Submit application" (intent=submit). */
+export async function saveOrSubmitApplication(orgId: string, applicationId: string, questionKeys: string[], prev: ActionState, fd: FormData): Promise<ActionState> {
+  return fd.get('intent') === 'submit'
+    ? submitApplication(orgId, applicationId, questionKeys, prev, fd)
+    : saveApplicationDraft(orgId, applicationId, questionKeys, prev, fd);
+}
+
+export async function withdrawApplication(orgId: string, applicationId: string): Promise<ActionState> {
+  try {
+    await api(`/v1/applications/${applicationId}/withdraw`, { method: 'POST', orgId });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: 'Withdrawn. The provider no longer has access to what you shared.' };
+}
+
+export async function decideApplication(orgId: string, applicationId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await api(`/v1/applications/${applicationId}/status`, { method: 'POST', orgId, body: { status: text(fd, 'status'), reason: text(fd, 'reason') } });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: 'Saved. The applicant has been told.' };
+}
+
+export async function sendMessage(orgId: string, applicationId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await api(`/v1/applications/${applicationId}/messages`, { method: 'POST', orgId, body: { body: text(fd, 'body') ?? '' } });
+  } catch (err) {
+    return fail(err);
+  }
+  refresh(orgId);
+  return { ok: 'Sent.' };
+}
+
+// ---------------------------------------------------------------- notifications
+
+export async function openNotification(id: string, link: string | null): Promise<ActionState> {
+  try {
+    await api(`/v1/notifications/${id}/read`, { method: 'POST' });
+  } catch (err) {
+    return fail(err);
+  }
+  revalidatePath('/app', 'layout');
+  if (link && link.startsWith('/') && !link.startsWith('//')) redirect(link);
+  return { ok: 'Marked as read.' };
+}
+
+export async function markAllRead(): Promise<ActionState> {
+  try {
+    await api('/v1/notifications/read-all', { method: 'POST' });
+  } catch (err) {
+    return fail(err);
+  }
+  revalidatePath('/app', 'layout');
+  return { ok: 'All marked as read.' };
+}

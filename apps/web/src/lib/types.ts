@@ -105,3 +105,79 @@ export interface Grant {
   createdAt: string;
   revokedAt: string | null;
 }
+
+export type OpportunityKind = 'programme' | 'procurement' | 'funding' | 'support';
+export type CheckResult = 'met' | 'not_met' | 'unknown';
+export interface Match { checks: { key: string; label: string; result: CheckResult }[]; met: number; total: number }
+
+export interface Opportunity {
+  id: string;
+  kind: OpportunityKind;
+  title: string;
+  summary: string;
+  description: string;
+  benefits: string[];
+  criteria: { regionCodes: string[]; industryCodes: string[]; minYearsTrading: number | null; minEmployees: number | null; maxEmployees: number | null; other: string };
+  requiredDocuments: string[];
+  questions: { key: string; label: string; help: string; required: boolean }[];
+  shareTiers: Tier[];
+  places: number | null;
+  duration: string;
+  costToApplicant: string;
+  fundingNote: string;
+  selectionProcess: string;
+  contactEmail: string | null;
+  closesAt: string;
+  status: 'draft' | 'published' | 'closed' | 'cancelled';
+  publishedAt: string | null;
+  updatedAt: string;
+  provider: { id: string; name: string; type: OrgType; verified: boolean; isDemo: boolean };
+  // SMME view
+  saved?: boolean;
+  match?: Match | null;
+  application?: { id: string; status: ApplicationStatus } | null;
+  own?: boolean;
+  // provider view
+  applications?: number;
+  newApplications?: number;
+}
+
+export type ApplicationStatus = 'draft' | 'submitted' | 'under_review' | 'shortlisted' | 'successful' | 'unsuccessful' | 'withdrawn';
+
+export interface ApplicationSummary {
+  id: string;
+  status: ApplicationStatus;
+  submittedAt: string | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+  updatedAt: string;
+  opportunity: { id: string; title: string; kind: OpportunityKind; closesAt: string; status: string; provider: { id: string; name: string } };
+  applicant: { id: string; name: string; isDemo: boolean };
+  eligibility: Match | null;
+  applicantVerification?: string;
+}
+
+export interface ApplicationDetail extends ApplicationSummary {
+  viewer: 'applicant' | 'provider' | 'ega';
+  questions: Opportunity['questions'];
+  answers: Record<string, string>;
+  requiredDocuments: { key: string; name: string }[];
+  documents: { id: string; title: string; categoryKey: string; fileName: string; tier: Tier; verificationStatus: string; sizeBytes: number }[];
+  shareTiers: Tier[];
+  sharingActive: boolean;
+  match: Match | null;
+  history: { from: string | null; to: ApplicationStatus; reason: string | null; at: string; by: string | null }[];
+  messages: { id: string; body: string; createdAt: string; fromUs: boolean; author: string | null }[];
+}
+
+export interface NotificationItem {
+  id: string;
+  organisationId: string | null;
+  organisationName: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  link: string | null;
+  readAt: string | null;
+  createdAt: string;
+}

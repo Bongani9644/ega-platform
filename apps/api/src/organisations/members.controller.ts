@@ -9,7 +9,6 @@ import { ENV, type Env } from '../config/env';
 import { Errors } from '../common/errors';
 import { DATABASE, type Database, type Queryable } from '../database/database';
 import { withContext, type RequestContext } from '../database/request-context';
-import { EMAIL_PORT, type EmailPort } from '../notifications/email.port';
 
 const InviteSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -53,7 +52,6 @@ async function countManagers(tx: Queryable, orgId: string, excludingMembershipId
 export class MembersController {
   constructor(
     @Inject(DATABASE) private readonly db: Database,
-    @Inject(EMAIL_PORT) private readonly email: EmailPort,
     @Inject(ENV) private readonly env: Env,
     private readonly audit: AuditService,
   ) {}
@@ -105,9 +103,19 @@ export class MembersController {
         entityId: rows[0].id,
         metadata: { email: body.email, role: role.key },
       });
+      const { rows: org } = await tx.query<{ name: string }>('select coalesce(trading_name, legal_name) as name from org.organisation where id = $1', [ctx.org!.id]);
+      const { rows: roleRow } = await tx.query<{ name: string }>('select name from iam.role where id = $1', [role.id]);
+      // Queued with the change, so it is sent once an email provider is connected (or straight away if one is).
+      await tx.query('select notify.queue_email($1, $2, $3, $4)', [
+        body.email,
+        `You are invited to join ${org[0].name} on EGA Connect`,
+        `You have been invited to join ${org[0].name} on EGA Connect as ${roleRow[0].name}.\n\n` +
+          `Accept the invitation: {{APP_URL}}/invitations/accept?token=${token}\n\n` +
+          `The link works once and expires in ${INVITATION_DAYS} days. Sign in or create your account with this email address (${body.email}).`,
+        'invitation',
+      ]);
       return { id: rows[0].id, email: body.email, roleKey: role.key, expiresAt: rows[0].expires_at };
     });
-    await this.email.send({ to: body.email, template: 'invitation', data: { token, organisationId: ctx.org!.id } });
     // The token only appears in the response outside staging and production, for local testing.
     const exposeToken = this.env.NODE_ENV === 'development' || this.env.NODE_ENV === 'test';
     return exposeToken ? { ...result, devToken: token } : result;

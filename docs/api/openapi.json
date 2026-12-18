@@ -70,6 +70,21 @@
         ]
       }
     },
+    "/v1/config/document-categories": {
+      "get": {
+        "operationId": "ConfigController_documentCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Types of documents in the Business Passport, with the country each applies to (if any).",
+        "tags": [
+          "Configuration"
+        ]
+      }
+    },
     "/v1/config/feature-flags": {
       "get": {
         "operationId": "ConfigController_flags",
@@ -1234,6 +1249,967 @@
           "Documents"
         ]
       }
+    },
+    "/v1/public/opportunities": {
+      "get": {
+        "operationId": "OpportunitiesController_publicList",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "programme",
+                "procurement",
+                "funding",
+                "support"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "saved",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Open opportunities, for the public website.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/public/opportunities/{id}": {
+      "get": {
+        "operationId": "OpportunitiesController_publicOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One published opportunity, for the public website.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities": {
+      "get": {
+        "operationId": "OpportunitiesController_list",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "programme",
+                "procurement",
+                "funding",
+                "support"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "saved",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open opportunities. For SMMEs, each shows how it matches your Passport, whether you saved it and your application.",
+        "tags": [
+          "Opportunities"
+        ]
+      },
+      "post": {
+        "operationId": "OpportunitiesController_create",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an opportunity as a draft.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/mine": {
+      "get": {
+        "operationId": "OpportunitiesController_mine",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your organisation's opportunities, including drafts, with application counts.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/{id}": {
+      "get": {
+        "operationId": "OpportunitiesController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One opportunity, with your match and application if you are an SMME.",
+        "tags": [
+          "Opportunities"
+        ]
+      },
+      "patch": {
+        "operationId": "OpportunitiesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit an opportunity. Once people have applied, the questions, documents and sharing request are fixed.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/{id}/save": {
+      "post": {
+        "operationId": "OpportunitiesController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save an opportunity to come back to.",
+        "tags": [
+          "Opportunities"
+        ]
+      },
+      "delete": {
+        "operationId": "OpportunitiesController_unsave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/{id}/publish": {
+      "post": {
+        "operationId": "OpportunitiesController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish. Only organisations verified by EGA can publish.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/{id}/close": {
+      "post": {
+        "operationId": "OpportunitiesController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop taking applications now. Submitted applications stay for review.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/{id}/cancel": {
+      "post": {
+        "operationId": "OpportunitiesController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel. Applicants are told, and their sharing for this opportunity ends.",
+        "tags": [
+          "Opportunities"
+        ]
+      }
+    },
+    "/v1/opportunities/{id}/applications": {
+      "post": {
+        "operationId": "ApplicationsController_start",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start an application (or return the one you already started).",
+        "tags": [
+          "Applications"
+        ]
+      },
+      "get": {
+        "operationId": "ApplicationsController_forOpportunity",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Applications to one of your opportunities (drafts are never shown).",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/applications": {
+      "get": {
+        "operationId": "ApplicationsController_mine",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your organisation's applications.",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/applications/{id}": {
+      "get": {
+        "operationId": "ApplicationsController_one",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One application, for the applicant or the provider. Provider views are logged for the applicant.",
+        "tags": [
+          "Applications"
+        ]
+      },
+      "patch": {
+        "operationId": "ApplicationsController_saveDraft",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save answers and chosen documents while the application is a draft.",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/applications/{id}/submit": {
+      "post": {
+        "operationId": "ApplicationsController_submit",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit, agreeing to share the requested information with the provider for this application.",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/applications/{id}/withdraw": {
+      "post": {
+        "operationId": "ApplicationsController_withdraw",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Withdraw. The provider loses access to what you shared for it straight away.",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/applications/{id}/status": {
+      "post": {
+        "operationId": "ApplicationsController_decide",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move an application on. People decide; an unsuccessful outcome needs a reason, which the applicant sees.",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/applications/{id}/messages": {
+      "post": {
+        "operationId": "ApplicationsController_message",
+        "parameters": [
+          {
+            "name": "X-Org-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Message the other side about a submitted application.",
+        "tags": [
+          "Applications"
+        ]
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [
+          {
+            "name": "unread",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "exclusiveMaximum": false,
+              "exclusiveMinimum": false,
+              "default": 30,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The signed-in person's notifications across all their workspaces, newest first, with the unread count.",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/v1/notifications/{id}/read": {
+      "post": {
+        "operationId": "NotificationsController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/v1/notifications/read-all": {
+      "post": {
+        "operationId": "NotificationsController_readAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/v1/admin/email-outbox": {
+      "get": {
+        "operationId": "NotificationsController_outbox",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How much email is waiting, sent or failed (counts only, no content), and whether a provider is connected.",
+        "tags": [
+          "Notifications"
+        ]
+      }
     }
   },
   "info": {
@@ -1313,24 +2289,179 @@
       "UpdateDto": {
         "type": "object",
         "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 150
-          },
-          "tier": {
+          "kind": {
             "type": "string",
             "enum": [
-              "public",
-              "platform",
-              "shared",
-              "confidential"
+              "programme",
+              "procurement",
+              "funding",
+              "support"
             ]
           },
-          "expiresOn": {
+          "title": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-            "nullable": true
+            "minLength": 5,
+            "maxLength": 160
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8000,
+            "default": ""
+          },
+          "benefits": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300
+            },
+            "default": []
+          },
+          "regionCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "default": []
+          },
+          "industryCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "default": []
+          },
+          "minYearsTrading": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false,
+            "nullable": true,
+            "default": null
+          },
+          "minEmployees": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "nullable": true,
+            "default": null
+          },
+          "maxEmployees": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "nullable": true,
+            "default": null
+          },
+          "otherCriteria": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "default": []
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,40}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300
+                },
+                "help": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "default": ""
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            },
+            "default": []
+          },
+          "shareTiers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "platform",
+                "shared",
+                "confidential"
+              ]
+            },
+            "default": [
+              "platform",
+              "shared"
+            ]
+          },
+          "places": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true,
+            "default": null
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 120,
+            "default": ""
+          },
+          "costToApplicant": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "fundingNote": {
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "selectionProcess": {
+            "type": "string",
+            "maxLength": 3000,
+            "default": ""
+          },
+          "contactEmail": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "default": null
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -1440,23 +2571,22 @@
       "DecisionDto": {
         "type": "object",
         "properties": {
-          "decision": {
+          "status": {
             "type": "string",
             "enum": [
-              "verified",
-              "rejected",
-              "info_requested"
+              "under_review",
+              "shortlisted",
+              "successful",
+              "unsuccessful"
             ]
           },
           "reason": {
             "type": "string",
-            "minLength": 5,
-            "maxLength": 1000
+            "maxLength": 2000
           }
         },
         "required": [
-          "decision",
-          "reason"
+          "status"
         ]
       },
       "SaveSectionDto": {
@@ -1491,6 +2621,235 @@
         },
         "required": [
           "fields"
+        ]
+      },
+      "CreateDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "programme",
+              "procurement",
+              "funding",
+              "support"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 160
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8000,
+            "default": ""
+          },
+          "benefits": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300
+            },
+            "default": []
+          },
+          "regionCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "default": []
+          },
+          "industryCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "default": []
+          },
+          "minYearsTrading": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false,
+            "nullable": true,
+            "default": null
+          },
+          "minEmployees": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "nullable": true,
+            "default": null
+          },
+          "maxEmployees": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "nullable": true,
+            "default": null
+          },
+          "otherCriteria": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "requiredDocuments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "default": []
+          },
+          "questions": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,40}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 300
+                },
+                "help": {
+                  "type": "string",
+                  "maxLength": 300,
+                  "default": ""
+                },
+                "required": {
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ]
+            },
+            "default": []
+          },
+          "shareTiers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "platform",
+                "shared",
+                "confidential"
+              ]
+            },
+            "default": [
+              "platform",
+              "shared"
+            ]
+          },
+          "places": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "nullable": true,
+            "default": null
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 120,
+            "default": ""
+          },
+          "costToApplicant": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "fundingNote": {
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "selectionProcess": {
+            "type": "string",
+            "maxLength": 3000,
+            "default": ""
+          },
+          "contactEmail": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "default": null
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "closesAt"
+        ]
+      },
+      "DraftDto": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          },
+          "documentIds": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "SubmitDto": {
+        "type": "object",
+        "properties": {
+          "consent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "consent"
+        ]
+      },
+      "MessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "body"
         ]
       }
     }

@@ -10,7 +10,8 @@ The full design is in the **Technical Architecture and Implementation Plan** (v0
 | 1 | Architecture, design system, screen designs | Done |
 | 2 | **Platform foundation**: identity, organisations, roles, consent, verification, audit; web app shell with sign-in and workspace switching | **Built and tested** |
 | 2 | **Business Passport and documents** | **Built and tested** |
-| 2 (cont.) | Opportunities, applications, notifications, full public website | Not started |
+| 2 | **Opportunities, applications and notifications** (email waits in an outbox until a provider is chosen) | **Built and tested** |
+| 2 (cont.) | Full public website (About, Connect, Advisory, Research, Media, Events) | Waiting for EGA's content |
 | 3 | Programmes, EDIF assessments, development plans, partners, funders | Not started |
 | 4 | Reporting, impact, research and media, hardening | Not started |
 
@@ -18,7 +19,8 @@ The full design is in the **Technical Architecture and Implementation Plan** (v0
 
 ```
 apps/api            NestJS API (modular monolith, ADR-01)
-apps/web            Next.js web app: public home, sign-in, workspaces, Business Passport, documents, sharing, EGA verification
+apps/web            Next.js web app: public home and opportunities, sign-in, workspaces, Business Passport, documents, sharing,
+                    opportunities and applications, notifications, EGA verification
 packages/db         SQL migrations: the schema, row-level security and reference data
 infra/              Local development services (PostgreSQL, Keycloak, Mailpit) and the dev Keycloak realm
 docs/               ADRs, runbooks, security notes, data dictionary, OpenAPI contract

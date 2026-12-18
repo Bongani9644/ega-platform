@@ -1,4 +1,4 @@
-# Data dictionary (migrations 0001–0003)
+# Data dictionary (migrations 0001–0004)
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -22,3 +22,10 @@
 | `config.document_category` | Document types with default visibility, required and expiry flags | Registration and tax compliance are required |
 | `passport.field_value` | An organisation's answer to one field, its visibility tier and its supporting document | Readable per `passport.viewer_tiers()`; evidence must be the organisation's own document |
 | `doc.document` | Uploaded documents (metadata; the file is in document storage) | Scan status, verification status (EGA only), expiry, version chain (`supersedes_id`), soft delete |
+| `opp.opportunity` | Programmes, procurement, funding and support offered by verified providers | Publishing needs a verified provider and a future closing date |
+| `opp.saved` | Opportunities an SMME saved | Own organisation only |
+| `apply.application` | An SMME's application: answers, chosen documents, consent grant, criteria snapshot, decision | One per SMME per opportunity; status changes enforced by trigger; unsuccessful needs a reason |
+| `apply.status_history` | Every status change, who made it and why | Written by the trigger only |
+| `apply.message` | Messages between applicant and provider about a submitted application | Both sides only |
+| `notify.notification` | In-platform notifications per person and workspace | Only the person sees and marks them |
+| `notify.email_outbox` | Email waiting to be sent, sent or failed | Not readable by the request role |
