@@ -1,0 +1,23 @@
+[
+ {"title":"The public website","intro":["What anyone can see without signing in.","All names and figures in this recording are sample data for testing."],
+  "pages":[
+   {"path":"/","title":"Home page","text":"Entry point for businesses, corporates, partners and funders"},
+   {"path":"/opportunities","title":"Opportunities","text":"Open programmes, funding and supplier opportunities, with filters"},
+   {"path":"/research","title":"Research library","text":"EGA reports and insights, with PDF downloads"},
+   {"path":"/media","title":"Media hub","text":"Articles, interviews, podcasts and the four EGA series"}]},
+ {"title":"A small business (SMME)","email":"owner-my1h9hj7@smme.test","orgId":"7b37d391-e6b8-4766-ae0d-ea5a2d3b1f37","who":"Business owner",
+  "intro":["Sample Steelworks (Pty) Ltd, a sample business.","Every link in the menu opens a working page."],
+  "notes":{"Dashboard":"What needs attention, progress and next steps","Business Passport":"One profile, filled in once and reused for every application","Assessment":"EGA-EDIF readiness assessment and results","Development plan":"Actions to improve, linked to partners","Documents":"Uploaded documents, virus-scanned and verified by EGA","Opportunities":"Opportunities that match the business","Applications":"Applications and their outcomes","Programmes":"Programmes the business is on, with reporting","Support":"Find development partners and funders, and track engagements","Sharing and access":"Who can see what, and a log of every view","Team":"Invite colleagues and set their roles","Organisation":"Company details","Activity log":"Everything done in this workspace","Privacy and data":"Download your data, or ask EGA to correct or delete it","Notifications":"Updates and messages"}},
+ {"title":"A corporate (enterprise and supplier development)","email":"buyer-my1h9hj7@corp.test","orgId":"37eca8d1-a635-42d2-8009-48bc7d2636ab","who":"Corporate",
+  "intro":["Sample Mining Buyer Ltd, a sample corporate.","Publishes opportunities, runs programmes and finds suppliers."],
+  "notes":{"Dashboard":"Programmes, applications and impact at a glance","Opportunities":"Create and manage opportunities, review applications","Supplier search":"Find listed businesses; only what they chose to show","Programmes":"Programme builder, participants, milestones and impact report","Shared with us":"Business information shared with this corporate, with consent","Team":"Colleagues and roles","Organisation":"Company details","Activity log":"Everything done in this workspace","Privacy and data":"Data download and privacy requests","Notifications":"Updates and messages"}},
+ {"title":"A development partner","email":"adviser-my1h9hj7@partner.test","orgId":"fcae2f3b-4c21-4935-9c1c-9e8ef82d9a2c","who":"Partner",
+  "intro":["Sample Growth Advisers (Pty) Ltd, a sample partner.","Supports businesses through programmes and direct engagements."],
+  "notes":{"Dashboard":"Requests, referrals and businesses supported","Engagements":"Support requests, sessions, progress reports and reviews","Programmes":"Businesses assigned on programmes","Assessments":"Independent EDIF assessments","Shared with us":"Information businesses shared, while the engagement is active"}},
+ {"title":"A funder","email":"funder-my1h9hj7@funder.test","orgId":"931ce436-fd40-4074-8056-1f0329870816","who":"Funder",
+  "intro":["Sample Growth Finance (Pty) Ltd, a sample funder.","Approvals and pay-outs are recorded separately."],
+  "notes":{"Dashboard":"Funding opportunities and applications","Funding pipeline":"Referred, applied, assessed, approved and paid out","Opportunities":"Funding opportunities and applications"}},
+ {"title":"EGA staff","email":"admin@ega.test","orgId":"6000c27b-dc4e-4d8d-bfdb-86fd36ee23fd","who":"EGA",
+  "intro":["The EGA administration workspace.","Verification, EDIF, programmes, content, privacy and more."],
+  "notes":{"Dashboard":"Platform overview and the email outbox","Verification queue":"Check businesses and documents before they are marked verified","Assessments":"All EDIF assessments and quality review","EDIF framework":"Questions and scoring, with two-person sign-off","Programmes":"Every programme and EGA effectiveness reviews","Organisations":"All registered organisations","Engagements":"Partner engagements and referrals","Research and media":"Content studio: write, review, schedule and publish","Research analytics":"Anonymised results from businesses that agreed","Privacy requests":"Answer requests and carry out deletions"}}
+]
